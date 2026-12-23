@@ -76,9 +76,21 @@
           </div>
           <div id="viewportResizer" class="splitter" role="separator" aria-label="调整分屏比例"></div>
           <div id="godotHost" class="godot-host">
-            <div id="godotTag" class="pane-tag godot-tag">Godot 4.8 实机显示器</div>
+            <div id="godotTag" class="pane-tag godot-tag">Godot 4 实机显示器</div>
             <div id="godotHud" class="live-hud godot-hud">等待编译同步...</div>
             <canvas id="godotScreen" class="godot-screen"></canvas>
+            <div id="godotSetupNotice" class="godot-setup-notice hidden" role="status">
+              <div class="gsn-card">
+                <span id="gsnBadge" class="gsn-badge">需要配置 Godot 4</span>
+                <h3 id="gsnTitle">Godot 4 实机渲染未启用</h3>
+                <p id="gsnDesc"></p>
+                <pre id="gsnCmd" class="gsn-cmd"></pre>
+                <div class="gsn-actions">
+                  <button id="gsnComposeBtn" class="btn-primary">🧩 进入粒子拆解拼装</button>
+                  <button id="gsnCopyCmdBtn" class="btn-secondary">复制本地启动命令</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

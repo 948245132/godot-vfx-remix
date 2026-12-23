@@ -415,6 +415,73 @@ html, body {
   -webkit-user-drag: none;
 }
 
+.godot-setup-notice {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 42, 68, 0.55), rgba(9, 11, 16, 0.94));
+  overflow-y: auto;
+}
+
+.gsn-card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(18, 25, 39, 0.92);
+  border: 1px solid rgba(100, 148, 237, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.gsn-badge {
+  justify-self: start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.gsn-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #f1f5f9;
+}
+
+.gsn-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.gsn-cmd {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #080c14;
+  border: 1px solid var(--border);
+  color: #93c5fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.gsn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .pane-tag {
   position: absolute;
   top: 8px;

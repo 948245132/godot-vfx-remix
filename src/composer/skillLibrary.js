@@ -5,6 +5,7 @@ const CACHE_KEY = '00gd_saved_skills_v1';
 const errors = { SCHEMA_MISMATCH: 'ID 属于另一类技能，请另存为', INVALID_RECIPE: '技能来源或参数无效', EXISTS: 'ID 已存在，请换一个 ID', NOT_FOUND: '找不到该技能，请刷新技能库' };
 
 async function request(action = '', body) {
+  if (import.meta.env && !import.meta.env.DEV) return null;
   let response;
   try {
     response = await fetch('/api/compositions' + action, body ? {

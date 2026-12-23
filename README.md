@@ -3,6 +3,9 @@
 **Modular VFX-to-Godot 4 Compiler & Particle Remix Workbench**  
 将 Three.js / GLSL 3D 特效直接编译为 Godot 4 原生场景与着色器，并支持将粒子与视觉层拆解为独立模块进行时间轴二次创作与重组。
 
+> **在线体验（GitHub Pages）**：https://948245132.github.io/godot-vfx-remix/  
+> 纯浏览器即可体验 100+ 特效预览、粒子拆解重组、浏览器内编译转译 `.gdshader` 并一键下载 Godot 4 ZIP 包；如需开启「Godot 4 实机分屏渲染」「实机无头校验」与「一键导出到本地项目」，请按下方「快速开始」克隆到本地并配置 Godot 4。
+
 ---
 
 ## 核心特性 / Features

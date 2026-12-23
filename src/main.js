@@ -52,6 +52,13 @@ const godotTag = document.getElementById('godotTag');
 const godotScreen = document.getElementById('godotScreen');
 const godotCtx = godotScreen.getContext('2d');
 const godotHud = document.getElementById('godotHud');
+const godotSetupNotice = document.getElementById('godotSetupNotice');
+const gsnBadge = document.getElementById('gsnBadge');
+const gsnTitle = document.getElementById('gsnTitle');
+const gsnDesc = document.getElementById('gsnDesc');
+const gsnCmd = document.getElementById('gsnCmd');
+const gsnComposeBtn = document.getElementById('gsnComposeBtn');
+const gsnCopyCmdBtn = document.getElementById('gsnCopyCmdBtn');
 const liveHud = document.getElementById('liveHud');
 const bloomToggle = document.getElementById('bloomToggle');
 const gridToggle = document.getElementById('gridToggle');
@@ -97,6 +104,97 @@ const applyHotEditBtn = document.getElementById('applyHotEditBtn');
 const copyCodeBtn = document.getElementById('copyCodeBtn');
 const textureGrid = document.getElementById('textureGrid');
 const diagnosticsContent = document.getElementById('diagnosticsContent');
+
+function resolvePublicUrl(url) {
+  if (!url || /^https?:|^data:|^blob:/i.test(url)) return url;
+  const base = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '/');
+  return base + String(url).replace(/^\/+/, '');
+}
+
+const LOCAL_GODOT_SETUP_CMD = [
+  'git clone https://github.com/948245132/godot-vfx-remix.git',
+  'cd godot-vfx-remix && npm install',
+  'GODOT_BIN=/path/to/godot npm run dev',
+].join('\n');
+
+const bridgeState = {
+  checked: false,
+  bridge: false,
+  godotAvailable: false,
+  godotBin: '',
+  exportDir: '',
+};
+
+function updateGodotBridgeUi() {
+  if (!bridgeState.checked) return;
+  if (bridgeState.godotAvailable) {
+    godotSetupNotice.classList.add('hidden');
+    applyHotEditBtn.textContent = '🔥 保存并热重载 Godot 4';
+    verifyGodotBtn.title = '使用本机 Godot 4 无头校验编译结果';
+    exportLocalBtn.title = '导出到本机目录（可通过 VFX_EXPORT_DIR 指定项目目录）';
+    return;
+  }
+
+  godotSetupNotice.classList.remove('hidden');
+  if (!bridgeState.bridge) {
+    godotTag.textContent = 'Godot 4 实机显示器（在线预览未连接）';
+    godotHud.textContent = '纯浏览器模式 · 编译与下载 ZIP 均可正常使用';
+    gsnBadge.textContent = '在线体验模式（无需后端）';
+    gsnTitle.textContent = 'Godot 4 实机预览需在本地配置 Godot';
+    gsnDesc.textContent =
+      '当前为纯浏览器在线体验版：左侧 Three.js 预览、100+ 特效浏览、粒子拆解重组、右侧编译转译 .gdshader 与「下载 Godot 4 ZIP」均可直接使用。如需实时对比 Godot 4 实机渲染或无头校验，请克隆到本地并配置 Godot 4：';
+    gsnCmd.textContent = LOCAL_GODOT_SETUP_CMD;
+    applyHotEditBtn.textContent = '💾 保存代码修改（ZIP 生效）';
+    verifyGodotBtn.title = '在线版无法调用本机 Godot 进程，点击查看本地配置方式';
+    exportLocalBtn.title = '在线版请直接使用「下载 Godot 4 ZIP」，点击查看本地同步方式';
+  } else {
+    godotTag.textContent = 'Godot 4 实机显示器（未找到 Godot）';
+    godotHud.textContent = '未检测到本地 Godot 4 可执行文件';
+    gsnBadge.textContent = '需要配置本地 Godot 4';
+    gsnTitle.textContent = '未检测到 Godot 4 可执行文件';
+    gsnDesc.textContent =
+      `当前未在 ${bridgeState.godotBin || '默认路径'} 找到 Godot 4。你仍可正常预览、拆解重组、编译并导出 ZIP / 本地目录；如需开启右侧实机渲染与校验，请安装 Godot 4 并指定 GODOT_BIN 重启开发服务：`;
+    gsnCmd.textContent = 'GODOT_BIN=/path/to/godot npm run dev';
+    applyHotEditBtn.textContent = '💾 保存代码修改';
+    verifyGodotBtn.title = '需要先配置本地 GODOT_BIN 环境变量';
+  }
+}
+
+async function detectLocalBridge() {
+  if (!import.meta.env?.DEV) {
+    Object.assign(bridgeState, { checked: true, bridge: false, godotAvailable: false });
+    updateGodotBridgeUi();
+    return bridgeState;
+  }
+  try {
+    const resp = await fetch('/api/bridge-info', { cache: 'no-store' });
+    if (resp.ok && resp.headers.get('content-type')?.includes('application/json')) {
+      const data = await resp.json();
+      Object.assign(bridgeState, {
+        checked: true,
+        bridge: Boolean(data.bridge),
+        godotAvailable: Boolean(data.godotAvailable),
+        godotBin: data.godotBin || '',
+        exportDir: data.exportDir || '',
+      });
+    } else {
+      Object.assign(bridgeState, { checked: true, bridge: false, godotAvailable: false });
+    }
+  } catch {
+    Object.assign(bridgeState, { checked: true, bridge: false, godotAvailable: false });
+  }
+  updateGodotBridgeUi();
+  return bridgeState;
+}
+
+const bridgeReady = detectLocalBridge();
+
+gsnComposeBtn.addEventListener('click', () => setViewMode('three'));
+gsnCopyCmdBtn.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(gsnCmd.textContent || LOCAL_GODOT_SETUP_CMD);
+  gsnCopyCmdBtn.textContent = '已复制命令';
+  setTimeout(() => (gsnCopyCmdBtn.textContent = '复制本地启动命令'), 1400);
+});
 
 // --- State ---
 let activeCategory = 'all';
@@ -685,10 +783,16 @@ function evaluateCompositionAtTick(tick) {
 
 async function loadModuleIndex() {
   try {
-    const resp = await fetch('/modules/modules_index.json');
+    const resp = await fetch(resolvePublicUrl('/modules/modules_index.json'));
     if (!resp.ok) return;
     const data = await resp.json();
-    const list = data.modules || [];
+    const list = (data.modules || []).map((m) => ({
+      ...m,
+      baseUrl: resolvePublicUrl(m.baseUrl),
+      thumbUrl: resolvePublicUrl(m.thumbUrl),
+      moduleUrl: resolvePublicUrl(m.moduleUrl),
+      bundleUrl: resolvePublicUrl(m.bundleUrl),
+    }));
     moduleIndexMap.clear();
     for (const m of list) moduleIndexMap.set(m.id, m);
     moduleLibraryView.setModules(list);
@@ -715,10 +819,17 @@ function writeGodotFiles(route, payload) {
 
 async function stageCompiledForGodotDisplay() {
   if (!lastEmitted) return;
+  await bridgeReady;
+  if (!bridgeState.godotAvailable) {
+    godotStagedId = null;
+    updateGodotBridgeUi();
+    godotHud.textContent = `编译就绪 (${lastCompiled?.shaders?.length || 0} Shaders) · 可直接点击右侧「📦 下载 Godot 4 ZIP」`;
+    return;
+  }
   const emitted = lastEmitted;
   const revision = ++godotRevision;
   godotStagedId = null;
-  godotHud.textContent = '正在加载到 Godot 4.8...';
+  godotHud.textContent = '正在加载到 Godot 4...';
   try {
     await writeGodotFiles('/api/godot-stage', {
       effectId: emitted.safeId,
@@ -834,6 +945,8 @@ async function fetchOneGodotFrame() {
 }
 
 async function startGodotPump() {
+  await bridgeReady;
+  if (!bridgeState.godotAvailable) return;
   while (true) {
     if (viewMode !== 'three' && godotStagedId && (documentMode === 'source' || compositionStore.state.clips.length)
         && (isPlaying || godotDirty || godotForceReload)) {
@@ -1409,13 +1522,15 @@ applyHotEditBtn.addEventListener('click', async () => {
   const newCode = codeContent.value;
   const operation = ++compilerOperation;
   setCompilerBusy(true);
-  applyHotEditBtn.textContent = '热重载中…';
+  applyHotEditBtn.textContent = bridgeState.godotAvailable ? '热重载中…' : '保存中…';
   try {
-    await writeGodotFiles('/api/godot-patch-file', {
-      effectId: lastEmitted.safeId, filePath: file.path, content: newCode,
-    });
+    if (bridgeState.godotAvailable) {
+      await writeGodotFiles('/api/godot-patch-file', {
+        effectId: lastEmitted.safeId, filePath: file.path, content: newCode,
+      });
+    }
     if (operation !== compilerOperation) return;
-    // Commit the edit only after the patch has been accepted.
+    // Commit the edit into the current emission so downloaded ZIP & local stage both reflect it.
     file.content = newCode;
     file.size = new TextEncoder().encode(newCode).length;
     if (file.category === 'shader') {
@@ -1430,20 +1545,22 @@ applyHotEditBtn.addEventListener('click', async () => {
       ...compileHistory.current,
       compileConfig: readCompileConfig(),
     });
-    setCompileStatus('ok', '热编辑已保存');
-    if (godotStagedId !== lastEmitted.safeId) {
-      await stageCompiledForGodotDisplay();
-    } else {
-      godotRevision++;
-      godotForceReload = true;
-      markGodotInteractiveDirty();
+    setCompileStatus('ok', bridgeState.godotAvailable ? '热编辑已保存' : '代码修改已保存（下载 ZIP 生效）');
+    if (bridgeState.godotAvailable) {
+      if (godotStagedId !== lastEmitted.safeId) {
+        await stageCompiledForGodotDisplay();
+      } else {
+        godotRevision++;
+        godotForceReload = true;
+        markGodotInteractiveDirty();
+      }
     }
   } catch (error) {
     console.error(error);
     setCompileStatus('err', '热编辑保存失败');
   } finally {
     if (operation === compilerOperation) setCompilerBusy(false);
-    applyHotEditBtn.textContent = '🔥 保存并热重载 Godot 4';
+    updateGodotBridgeUi();
   }
 });
 
@@ -1509,13 +1626,15 @@ function renderDiagnosticsTab() {
   `);
 
   if (lastVerifyResult) {
-    const cls = lastVerifyResult.ok ? 'ok' : 'err';
-    const title = lastVerifyResult.ok ? '✅ 本地 Godot 4.8 实机校验通过 (0 Shader/Scene 错误)' : '❌ 本地 Godot 4.8 校验发现问题';
+    const cls = lastVerifyResult.info ? 'warn' : lastVerifyResult.ok ? 'ok' : 'err';
+    const title = lastVerifyResult.title || (lastVerifyResult.ok
+      ? '✅ 本地 Godot 4 实机校验通过 (0 Shader/Scene 错误)'
+      : '❌ 本地 Godot 4 校验发现问题');
     parts.push(`
       <div class="diag-box">
-        <h4>${title}</h4>
+        <h4>${escapeHtml(title)}</h4>
         <pre class="diag-log ${cls}">${escapeHtml(
-          `目录: ${lastVerifyResult.outDir || ''}\n${lastVerifyResult.stdout || ''}\n${lastVerifyResult.stderr || ''}`.trim()
+          `${lastVerifyResult.outDir ? `目录: ${lastVerifyResult.outDir}\n` : ''}${lastVerifyResult.stdout || ''}\n${lastVerifyResult.stderr || ''}`.trim()
         )}</pre>
       </div>
     `);
@@ -1572,6 +1691,24 @@ downloadZipBtn.addEventListener('click', () => {
 
 exportLocalBtn.addEventListener('click', async () => {
   if (!lastEmitted) return;
+  await bridgeReady;
+  if (!bridgeState.bridge) {
+    lastVerifyResult = {
+      ok: false,
+      info: true,
+      title: 'ℹ️ 在线模式无法直接写入本地磁盘',
+      stdout:
+        `请直接点击左侧「📦 下载 Godot 4 ZIP」，解压后放到你的 Godot 项目目录（${getCurrentResBase()}）即可使用。\n\n` +
+        `如需一键同步写入本地 Godot 项目目录，请在本地运行：\n` +
+        `git clone https://github.com/948245132/godot-vfx-remix.git\n` +
+        `cd godot-vfx-remix && npm install\n` +
+        `VFX_EXPORT_DIR=/path/to/your-godot-project/vfx npm run dev`,
+      stderr: '',
+    };
+    renderDiagnosticsTab();
+    switchTab('diagnostics');
+    return;
+  }
   exportLocalBtn.disabled = true;
   exportLocalBtn.textContent = '导出中...';
   try {
@@ -1607,6 +1744,25 @@ exportLocalBtn.addEventListener('click', async () => {
 
 verifyGodotBtn.addEventListener('click', async () => {
   if (!lastEmitted) return;
+  await bridgeReady;
+  if (!bridgeState.godotAvailable) {
+    lastVerifyResult = {
+      ok: false,
+      info: true,
+      title: 'ℹ️ 实机 Godot 校验需要配置本地 Godot 4',
+      stdout: bridgeState.bridge
+        ? `未在 ${bridgeState.godotBin || '默认路径'} 检测到 Godot 4 可执行文件。\n\n` +
+          `请安装 Godot 4 并指定 GODOT_BIN 环境变量后重启开发服务：\n` +
+          `GODOT_BIN=/path/to/godot npm run dev`
+        : `当前为 GitHub Pages 在线体验版，浏览器无法调用本机 Godot 4 进程。\n\n` +
+          `你可以直接点击「📦 下载 Godot 4 ZIP」导入自己的 Godot 4 工程测试；如需实机无头校验和右侧实机预览，请在本地运行：\n` +
+          `${LOCAL_GODOT_SETUP_CMD}`,
+      stderr: '',
+    };
+    renderDiagnosticsTab();
+    switchTab('diagnostics');
+    return;
+  }
   verifyGodotBtn.disabled = true;
   verifyGodotBtn.textContent = 'Godot 校验中...';
   try {
@@ -1618,7 +1774,7 @@ verifyGodotBtn.addEventListener('click', async () => {
       body: JSON.stringify({ effectId: lastEmitted.safeId, files: materialized }),
     });
     lastVerifyResult = await resp.json();
-    setCompileStatus(lastVerifyResult.ok ? 'ok' : 'err', lastVerifyResult.ok ? 'Godot 4.8 校验通过' : 'Godot 校验有错误');
+    setCompileStatus(lastVerifyResult.ok ? 'ok' : 'err', lastVerifyResult.ok ? 'Godot 4 校验通过' : 'Godot 校验有错误');
     renderDiagnosticsTab();
     switchTab('diagnostics');
   } catch (err) {
@@ -1627,7 +1783,7 @@ verifyGodotBtn.addEventListener('click', async () => {
     switchTab('diagnostics');
   } finally {
     verifyGodotBtn.disabled = false;
-    verifyGodotBtn.textContent = '🧪 实机 Godot 4.8 校验';
+    verifyGodotBtn.textContent = '🧪 实机 Godot 校验';
   }
 });
 

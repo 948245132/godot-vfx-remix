@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import path from 'node:path';
 import fs from 'node:fs';
 import net from 'node:net';
-import { execFile, spawn } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import { compositionItem, safeSkillId, slugifySkillId } from './src/composer/compositionRecipe.js';
 
 const ROOT_DIR = import.meta.dirname;
@@ -16,6 +16,20 @@ const SAVED_DIR = path.join(ROOT_DIR, 'saved_compositions');
 
 function hasExplicitMissingGodotBin() {
   return (path.isAbsolute(GODOT_BIN) || GODOT_BIN.includes(path.sep)) && !fs.existsSync(GODOT_BIN);
+}
+
+let cachedGodotAvailable = null;
+function isGodotAvailable() {
+  if (hasExplicitMissingGodotBin()) return false;
+  if (path.isAbsolute(GODOT_BIN) || GODOT_BIN.includes(path.sep)) return true;
+  if (cachedGodotAvailable !== null) return cachedGodotAvailable;
+  try {
+    const res = spawnSync(GODOT_BIN, ['--version'], { stdio: 'ignore', timeout: 2500 });
+    cachedGodotAvailable = !res.error && res.status === 0;
+  } catch {
+    cachedGodotAvailable = false;
+  }
+  return cachedGodotAvailable;
 }
 
 function writeFilesToDir(targetDir, files) {
@@ -305,6 +319,19 @@ function godotBridgePlugin() {
     name: 'godot-compiler-bridge',
     configureServer(server) {
       server.httpServer?.on('close', () => liveGodot.shutdown());
+      server.middlewares.use('/api/bridge-info', (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(
+          JSON.stringify({
+            ok: true,
+            bridge: true,
+            godotAvailable: isGodotAvailable(),
+            godotBin: GODOT_BIN,
+            exportDir: EXPORT_DIR,
+          })
+        );
+      });
       server.middlewares.use('/api/compositions', (req, res) => compositionsApi(req, res));
 
       server.middlewares.use('/api/godot-stage', async (req, res) => {
@@ -500,6 +527,7 @@ func _init():
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [godotBridgePlugin()],
   resolve: {
     alias: [
