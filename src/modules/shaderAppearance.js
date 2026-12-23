@@ -1,4 +1,26 @@
 import * as THREE from 'three';
+import { normalizePalette } from '../composer/palettePresets.js';
+
+export function createAppearanceUniforms() {
+  return {
+    uVfxTint: { value: new THREE.Color() }, uVfxOpacity: { value: 1 }, uVfxEmission: { value: 1 },
+    uVfxPalEnabled: { value: 0 }, uVfxPalStrength: { value: 1 }, uVfxPalExposure: { value: 1 },
+    uVfxPalEdge: { value: new THREE.Color() }, uVfxPalMid: { value: new THREE.Color() }, uVfxPalCore: { value: new THREE.Color() },
+  };
+}
+
+export function updateAppearanceUniforms(u, clip) {
+  const pal = normalizePalette(clip.palette);
+  u.uVfxTint.value.set(clip.tint ?? '#ffffff');
+  u.uVfxOpacity.value = clip.opacity ?? 1;
+  u.uVfxEmission.value = clip.emission ?? 1;
+  u.uVfxPalEnabled.value = pal.enabled ? 1 : 0;
+  u.uVfxPalStrength.value = pal.strength;
+  u.uVfxPalExposure.value = pal.exposure;
+  u.uVfxPalEdge.value.set(pal.edge);
+  u.uVfxPalMid.value.set(pal.mid);
+  u.uVfxPalCore.value.set(pal.core);
+}
 
 function collectVec3Varyings(src) {
   const names = new Set();

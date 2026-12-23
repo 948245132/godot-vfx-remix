@@ -45,13 +45,36 @@ export async function loadModuleTexture(loader, url, tex) {
 export class ModuleAssetCache {
   constructor() {
     this.assets = new Map(); // moduleId -> Promise<ModuleAsset>
+    this.resolved = new Map(); // moduleId -> ModuleAsset (synchronous lookup after load)
+    this.failed = new Set(); // moduleId -> failed load marker
     this.textureCache = new Map(); // texUrl -> THREE.Texture
+  }
+
+  getResolved(id) {
+    return this.resolved.get(id) || null;
+  }
+
+  getLoadState(id) {
+    if (this.resolved.has(id)) return 'loaded';
+    if (this.failed.has(id)) return 'failed';
+    return 'loading';
+  }
+
+  markFailed(id) {
+    this.assets.delete(id);
+    this.failed.add(id);
   }
 
   async load(indexEntry) {
     if (this.assets.has(indexEntry.id)) return this.assets.get(indexEntry.id);
-    const promise = this._fetchAsset(indexEntry).catch((error) => {
+    this.failed.delete(indexEntry.id);
+    const promise = this._fetchAsset(indexEntry).then((asset) => {
+      this.failed.delete(indexEntry.id);
+      this.resolved.set(indexEntry.id, asset);
+      return asset;
+    }).catch((error) => {
       this.assets.delete(indexEntry.id);
+      this.failed.add(indexEntry.id);
       throw error;
     });
     this.assets.set(indexEntry.id, promise);
@@ -59,6 +82,8 @@ export class ModuleAssetCache {
   }
 
   registerRuntimeAsset(id, asset) {
+    this.failed.delete(id);
+    this.resolved.set(id, asset);
     this.assets.set(id, Promise.resolve(asset));
   }
 
@@ -436,16 +461,20 @@ export class ThreeModulePlayer {
     this.bendContext.orbitInv.copy(bendState.orbitInv);
   }
 
-  setAppearance({ tint = '#ffffff', opacity = 1.0, emission = 1.0, palette = null }) {
+  setAppearance({ tint = '#ffffff', opacity = 1.0, emission = 1.0, palette = null, renderOrder = 0 }) {
     this.tintColor.set(tint); // Three.js Color.set('#rrggbb') converts sRGB -> linear automatically!
     this.opacity = opacity;
     this.emission = emission;
+    const clipOrder = Number(renderOrder) || 0;
     const pal = normalizePalette(palette);
     const edgeLin = hexToLinearRgb(pal.edge, [0.266, 0.066, 0.031]);
     const midLin = hexToLinearRgb(pal.mid, [1.0, 0.415, 0.102]);
     const coreLin = hexToLinearRgb(pal.core, [1.0, 0.949, 0.8]);
 
     for (const st of this.nodeStates) {
+      if (st.obj && st.meta.kind !== 'point_light') {
+        st.obj.renderOrder = Math.max(-128, Math.min(127, Math.round((st.meta.renderOrder || 0) + clipOrder)));
+      }
       const u = st.mat?.uniforms || st.mat?.userData?.vfxUniforms;
       if (u) {
         if (u.uVfxTint) u.uVfxTint.value.copy(this.tintColor);
@@ -537,11 +566,12 @@ export class ThreeModulePlayer {
           const v0 = readF32Slice(this.bundle, tr.buf, f0 * tr.stride, tr.stride);
           const v1 = readF32Slice(this.bundle, tr.buf, f1 * tr.stride, tr.stride);
           if (!uObj) {
-            // Built-in materials store the animated values directly on the material.
+            // Built-in materials store raw animated values; patchBuiltinMaterialAppearance applies
+            // clip tint/opacity/emission/palette once in the fragment shader (matches Godot 4.8).
             const sample = (i) => v0[i] + (v1[i] - v0[i]) * frac;
-            if (tr.name === 'u_opacity') st.mat.opacity = sample(0) * this.opacity;
+            if (tr.name === 'u_opacity') st.mat.opacity = sample(0);
             if (tr.name === 'u_color' && st.mat.color) {
-              st.mat.color.setRGB(sample(0), sample(1), sample(2)).multiply(this.tintColor).multiplyScalar(this.emission);
+              st.mat.color.setRGB(sample(0), sample(1), sample(2));
             }
             continue;
           }

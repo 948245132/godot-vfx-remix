@@ -6,6 +6,49 @@ const finite = (x, fallback = 0) => Number.isFinite(x) ? x : fallback;
 const limit = (x, min, max) => MathUtils.clamp(finite(x), min, max);
 const vector = (v, n = 3) => Array.from({ length: n }, (_, i) => finite(v?.[i]));
 const count = (n) => Math.round(limit(n, 1, 12));
+const hexColor = (value, fallback) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+
+function normalizeCurve(curve, fallback, max) {
+  const keys = new Map();
+  if (Array.isArray(curve)) {
+    for (const pair of curve) {
+      if (Number.isFinite(pair?.[0]) && Number.isFinite(pair?.[1])) {
+        keys.set(limit(pair[0], 0, 1), limit(pair[1], 0, max));
+      }
+    }
+  }
+  if (!keys.size) return fallback;
+  const sorted = [...keys].sort(([a], [b]) => a - b);
+  if (!keys.has(0)) sorted.unshift([0, sorted[0][1]]);
+  if (!keys.has(1)) sorted.push([1, sorted.at(-1)[1]]);
+  return sorted;
+}
+
+export function normalizeEmitter(emitter) {
+  const e = emitter ?? {};
+  const speedRange = [0.5, 2].map((v, i) => limit(finite(e.speedRange?.[i], v), 0, 20));
+  return {
+    space: e.space === 'local' ? 'local' : 'world',
+    shape: ['ring', 'sphere', 'cone'].includes(e.shape) ? e.shape : 'point',
+    shapeRadius: limit(finite(e.shapeRadius, 0.25), 0, 5),
+    renderKind: ['glow', 'shard', 'smoke'].includes(e.renderKind) ? e.renderKind : 'spark',
+    rate: limit(finite(e.rate, 80), 0, 400),
+    burst: Math.round(limit(finite(e.burst, 12), 0, 200)),
+    maxParticles: Math.round(limit(finite(e.maxParticles, 256), 16, 512)),
+    lifetime: limit(finite(e.lifetime, 0.65), 0.08, 4),
+    speedRange: speedRange.sort((a, b) => a - b),
+    spreadDeg: limit(finite(e.spreadDeg, 45), 0, 180),
+    gravity: [0, -1.2, 0].map((v, i) => finite(e.gravity?.[i], v)),
+    drag: limit(finite(e.drag, 1), 0, 10),
+    curlAmp: limit(finite(e.curlAmp, 0.45), 0, 5),
+    curlFreq: limit(finite(e.curlFreq, 1.8), 0.1, 8),
+    sizeCurve: normalizeCurve(e.sizeCurve, [[0, 0.12], [0.3, 0.14], [1, 0]], Infinity),
+    alphaCurve: normalizeCurve(e.alphaCurve, [[0, 0], [0.12, 1], [1, 0]], 1),
+    colorStart: hexColor(e.colorStart, '#fff2b2'),
+    colorEnd: hexColor(e.colorEnd, '#ff4800'),
+    seed: Math.trunc(finite(e.seed, 42)),
+  };
+}
 
 export const TRAIL_PRESETS = Object.freeze({
   toon_flame: '卡通火焰', lightning: '闪电', frost: '冰霜', void: '虚空', ink: '水墨',
@@ -72,6 +115,7 @@ export function normalizeClip(clip) {
     lockOrigin: clip.lockOrigin === true,
     motion: normalizeMotion(clip.motion ?? {}),
     ...(kind === 'trail' ? { trail: normalizeTrail(clip.trail) } : {}),
+    ...(kind === 'emitter' ? { emitter: normalizeEmitter(clip.emitter) } : {}),
     palette: normalizePalette(clip.palette),
     orbitBend: normalizeOrbitBend(clip.orbitBend),
     phaseRef: normalizePhaseRef(clip.phaseRef),
@@ -125,6 +169,14 @@ export function buildInstancePlan(clips, { maxInstances = 256 } = {}) {
   }
   expand(null, null);
   return plan;
+}
+
+export function instanceChain(plan, path) {
+  const slots = new Map(plan.map((slot) => [slot.path, slot]));
+  const chain = [];
+  for (let slot = slots.get(path); slot; slot = slots.get(slot.parentPath)) chain.push(slot);
+  if (!chain.length) throw new Error('找不到实例 ' + path);
+  return chain.reverse();
 }
 
 // Disabled/muted subtrees can be omitted entirely from an export.

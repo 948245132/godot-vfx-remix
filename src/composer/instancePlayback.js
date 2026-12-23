@@ -1,7 +1,10 @@
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mesh } from 'three';
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh } from 'three';
 import { ThreeModulePlayer } from '../modules/threeModulePlayer.js';
+import { updateAppearanceUniforms } from '../modules/shaderAppearance.js';
 import { evaluateClip, resolveClipTimings, ticksToSec } from './timelineEvaluator.js';
-import { buildInstancePlan, evaluateLocalMotionTransform, evaluateOrbitSlotTangentWorld } from './motionEvaluator.js';
+import { buildInstancePlan, evaluateLocalMotionTransform, evaluateOrbitSlotTangentWorld, instanceChain } from './motionEvaluator.js';
+import { createParticleSimulator } from './particleSimulator.js';
+import { createEmitterGeometry, createEmitterMaterial } from './emitterMaterials.js';
 import { buildTrailGeometry, createTrailSampler, trailChain } from './trailSimulator.js';
 import { createTrailMaterial, updateTrailMaterial } from './trailMaterials.js';
 
@@ -31,12 +34,22 @@ function writeRibbon(geometry, samples, alignMode) {
   return indexCount > 0;
 }
 
+function attachmentKey(config, chain, timings) {
+  // Gizmo drags edit local transforms in-place between store notifications.
+  return JSON.stringify([config, ...chain.map(({ clip: c }) => [
+    timings?.get(c.id) ?? [c.startTick, c.endTick], c.motion, c.offset, c.rotation, c.scale,
+    c.enabled, c.loopMode, c.inTick, c.outTick, c.speed, c.sourceDurationTicks,
+  ])]);
+}
+
+function allowedAttachment(clip, chain, muted, solo) {
+  return (!solo || clip.trackId === solo) && chain.every(({ clip: c }) =>
+    c.enabled !== false && (solo || !muted?.has(c.trackId)));
+}
+
 function evaluateTrail(instance, clip, tick, clipAgeSec, timings, muted, solo) {
   const { chain, trailMesh: mesh } = instance;
-  // Gizmo drags edit local transforms in-place between store notifications.
-  const key = JSON.stringify([clip.trail, ...chain.map(({ clip: c }) => [
-    timings?.get(c.id), c.motion, c.offset, c.rotation, c.scale, c.loopMode, c.inTick, c.outTick, c.speed, c.sourceDurationTicks,
-  ])]);
+  const key = attachmentKey(clip.trail, chain, timings);
   if (instance.trailKey !== key) {
     instance.trailKey = key;
     const sampler = instance.sampler = createTrailSampler(chain, timings);
@@ -53,10 +66,65 @@ function evaluateTrail(instance, clip, tick, clipAgeSec, timings, muted, solo) {
   const { sampler } = instance;
   updateTrailMaterial(mesh.material, clip, clipAgeSec, sampler.config);
   mesh.renderOrder = clip.renderOrder || 0;
-  const allowed = (!solo || clip.trackId === solo) && chain.every(({ clip: c }) =>
-    c.enabled !== false && (solo || !muted?.has(c.trackId)));
-  const samples = allowed ? sampler.sample(tick) : [];
+  const samples = allowedAttachment(clip, chain, muted, solo) ? sampler.sample(tick) : [];
   mesh.visible = writeRibbon(mesh.geometry, samples, sampler.config.alignMode);
+}
+
+function disposeMesh(mesh) {
+  if (!mesh) return;
+  mesh.removeFromParent();
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+  mesh.dispose?.();
+}
+
+function mountEmitter(instance, clip, worldGroup) {
+  const { renderKind, maxParticles, space } = clip.emitter;
+  let mesh = instance.emitterMesh;
+  if (!mesh || mesh.instanceMatrix.count !== maxParticles || mesh.material.name !== 'emitter_' + renderKind) {
+    disposeMesh(mesh);
+    const attr = (n) => new InstancedBufferAttribute(new Float32Array(maxParticles * n), n).setUsage(DynamicDrawUsage);
+    const geometry = createEmitterGeometry(renderKind);
+    geometry.setAttribute('aInstAlpha', attr(1));
+    mesh = instance.emitterMesh = new InstancedMesh(geometry, createEmitterMaterial(renderKind), maxParticles);
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    mesh.instanceColor = attr(3);
+    mesh.name = instance.anchor.name;
+    mesh.frustumCulled = mesh.visible = false;
+    mesh.count = 0;
+  }
+  const parent = space === 'world' ? worldGroup : instance.anchor;
+  if (mesh.parent !== parent) parent.add(mesh);
+}
+
+function evaluateEmitter(instance, clip, tick, timings, muted, solo) {
+  const { chain, emitterMesh: mesh } = instance;
+  const key = attachmentKey(clip.emitter, chain, timings);
+  if (instance.emitterKey !== key) {
+    instance.emitterKey = key;
+    instance.simulator = createParticleSimulator(chain, timings);
+  }
+  updateAppearanceUniforms(mesh.material.uniforms, clip);
+  mesh.renderOrder = clip.renderOrder || 0;
+  const frame = allowedAttachment(clip, chain, muted, solo) ? instance.simulator.sample(tick) : null;
+  mesh.count = frame?.count ?? 0;
+  mesh.visible = mesh.count > 0;
+  if (!mesh.visible) return;
+  const { transforms3x4: t, colorsRgba: c } = frame;
+  const matrix = new Matrix4(), alpha = mesh.geometry.attributes.aInstAlpha;
+  for (let i = 0; i < frame.count; i++) {
+    const j = i * 12, k = i * 4;
+    matrix.set(
+      t[j], t[j + 1], t[j + 2], t[j + 3],
+      t[j + 4], t[j + 5], t[j + 6], t[j + 7],
+      t[j + 8], t[j + 9], t[j + 10], t[j + 11],
+      0, 0, 0, 1,
+    );
+    mesh.setMatrixAt(i, matrix);
+    mesh.instanceColor.setXYZ(i, c[k], c[k + 1], c[k + 2]);
+    alpha.setX(i, c[k + 3]);
+  }
+  mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = alpha.needsUpdate = true;
 }
 
 // Anchors exist immediately, even while their independent payloads are loading.
@@ -69,6 +137,8 @@ export class InstancePlayback {
     this.plan = [];
     this.trailGroup = new Group();
     this.trailGroup.name = 'World-space trails';
+    this.emitterGroup = new Group();
+    this.emitterGroup.name = 'World-space emitters';
   }
 
   sync(clips) {
@@ -79,11 +149,8 @@ export class InstancePlayback {
       if (clip && clip.kind === instance.kind && clip.moduleId === instance.moduleId) continue;
       instance.anchor.removeFromParent();
       instance.player?.dispose();
-      if (instance.trailMesh) {
-        instance.trailMesh.removeFromParent();
-        instance.trailMesh.geometry.dispose();
-        instance.trailMesh.material.dispose();
-      }
+      disposeMesh(instance.trailMesh);
+      disposeMesh(instance.emitterMesh);
       this.instances.delete(path);
     }
     const loading = [];
@@ -98,6 +165,10 @@ export class InstancePlayback {
       }
       const parent = this.instances.get(parentPath)?.anchor || this.group;
       if (instance.anchor.parent !== parent) parent.add(instance.anchor);
+      if (clip.kind === 'emitter') {
+        instance.chain = instanceChain(this.plan, path);
+        mountEmitter(instance, clip, this.emitterGroup);
+      }
       if (clip.kind === 'trail') {
         instance.chain = trailChain(this.plan, path);
         if (!instance.trailMesh) {
@@ -120,8 +191,10 @@ export class InstancePlayback {
       });
       loading.push(instance.pending);
     }
-    if (!this.trailGroup.children.length) this.trailGroup.removeFromParent();
-    else if (!this.trailGroup.parent) this.group.add(this.trailGroup);
+    for (const group of [this.trailGroup, this.emitterGroup]) {
+      if (!group.children.length) group.removeFromParent();
+      else if (!group.parent) this.group.add(group);
+    }
     return loading;
   }
 
@@ -145,6 +218,7 @@ export class InstancePlayback {
     // Track nearest orbiting ancestor's unscaled world tangent frame per instance path!
     const orbitCtxByPath = new Map();
     const samples = new Map();
+    const fadingLocal = [];
     for (const { path, parentPath, clip, slotIndex } of this.plan) {
       const instance = this.instances.get(path);
       const { anchor, player } = instance;
@@ -160,6 +234,10 @@ export class InstancePlayback {
       anchor.matrix.copy(poses[slotIndex]);
       anchor.updateWorldMatrix(false, false);
       if (instance.trailMesh) evaluateTrail(instance, clip, tick, clipAgeSec, timings, muted, solo);
+      if (instance.emitterMesh) {
+        evaluateEmitter(instance, clip, tick, timings, muted, solo);
+        if (clip.emitter.space === 'local' && instance.emitterMesh.visible && !anchor.visible) fadingLocal.push(anchor);
+      }
 
       // Compute own orbit tangent frame if orbiting; otherwise inherit nearest orbiting ancestor's frame
       const parentAnchor = parentPath ? this.instances.get(parentPath)?.anchor : this.group;
@@ -186,6 +264,11 @@ export class InstancePlayback {
       }
       player.seekTicks(localTick, clip.lockOrigin);
       if (player.liveEffect) liveEffect = player.liveEffect;
+    }
+    // Reopen only the transform path after all payloads have been gated. This
+    // lets local particles fade without restarting an expired parent module.
+    for (const anchor of fadingLocal) {
+      for (let a = anchor; a !== this.group && !a.visible; a = a.parent) a.visible = true;
     }
     return liveEffect;
   }

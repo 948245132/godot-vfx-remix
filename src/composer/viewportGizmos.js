@@ -51,7 +51,7 @@ class MotionGuides {
 
   update(clip, anchor, playback, tick) {
     // Edit the attachment origin. The emitted ribbon stays in world space.
-    this.trailOrigin.visible = clip.kind === 'trail' && anchor.visible;
+    this.trailOrigin.visible = (clip.kind === 'trail' || clip.kind === 'emitter') && anchor.visible;
     if (this.trailOrigin.visible) this.trailOrigin.position.setFromMatrixPosition(anchor.matrixWorld);
     // When a payload is selected, keep its nearest orbital ancestor visible.
     this.link.visible = !!clip.parentId;
@@ -99,7 +99,7 @@ class MotionGuides {
 }
 
 export class ViewportGizmos {
-  constructor({ scene, camera, controls, canvasHost, canvas, playback, store, onAddPivot, onAddTrail, onPreview }) {
+  constructor({ scene, camera, controls, canvasHost, canvas, playback, store, onAddPivot, onAddTrail, onAddEmitter, onPreview }) {
     this.store = store;
     this.playback = playback;
     this.onPreview = onPreview;
@@ -127,12 +127,14 @@ export class ViewportGizmos {
       <button data-toggle="axes">隐藏轴</button>
       <button data-toggle="guides" title="切换轨道辅助线、枢纽与挂载连线">轨道辅助线</button>
       <button data-pivot>🎯 添加旋转枢纽</button>
-      <button data-trail>🌊 + 拖尾轨</button>`;
+      <button data-trail>🌊 + 拖尾轨</button>
+      <button data-emitter>✨ + 粒子发射器</button>`;
     canvasHost.appendChild(this.toolbar);
     this.axesButton = this.toolbar.querySelector('[data-toggle=axes]');
     this.guidesButton = this.toolbar.querySelector('[data-toggle=guides]');
     this.toolbar.querySelector('[data-pivot]').onclick = onAddPivot;
     this.toolbar.querySelector('[data-trail]').onclick = onAddTrail;
+    this.toolbar.querySelector('[data-emitter]').onclick = onAddEmitter;
     for (const button of this.toolbar.querySelectorAll('[data-tool]')) {
       button.onclick = () => this.setMode(button.dataset.tool);
     }

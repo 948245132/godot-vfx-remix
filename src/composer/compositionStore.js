@@ -1,5 +1,6 @@
 import { TICK_RATE, computeCompositionDurationTicks, resolveClipTimings } from './timelineEvaluator.js';
 import { buildInstancePlan, normalizeClip } from './motionEvaluator.js';
+import { mutateComposition } from './atomWorkshop.js';
 import { safeSkillId } from './compositionRecipe.js';
 export { slugifySkillId } from './compositionRecipe.js';
 
@@ -17,9 +18,10 @@ function makePivot(id, titleZh, startTick, endTick, motion) {
   });
 }
 
-function makeTrail(id, titleZh, parentId, startTick, endTick, trail) {
+function makeAttachment(kind, id, titleZh, parentId, startTick, endTick, config) {
   return normalizeClip({
-    kind: 'trail', id, titleZh, parentId, role: 'trail', roleZh: '拖尾', trail,
+    kind, id, titleZh, parentId, [kind]: config,
+    ...(kind === 'emitter' ? { role: 'spark', roleZh: '发射器' } : { role: 'trail', roleZh: '拖尾' }),
     startTick, endTick: Math.max(startTick + 12, endTick), enabled: true, loopMode: 'loop',
     tint: '#ffffff', opacity: 1, emission: 1, renderOrder: 0,
   });
@@ -61,6 +63,7 @@ export class CompositionStore {
     this.savedId = null;
     this.dirty = false;
     this._savedContent = null;
+    this.docToken = 1;
 
     this.state = emptyRecipe();
     this.trackSeq = 4;
@@ -82,7 +85,7 @@ export class CompositionStore {
   _emit() {
     this.state.durationTicks = computeCompositionDurationTicks(this.state.clips);
     this.state.revision++;
-    this.dirty = true;
+    this.dirty = recipeContent(this.state) !== this._savedContent;
     this._notify();
   }
 
@@ -91,6 +94,7 @@ export class CompositionStore {
       recipe: this.state,
       savedId: this.savedId,
       savedContent: this._savedContent,
+      docToken: this.docToken,
     }));
     if (this.undoStack.length > 40) this.undoStack.shift();
     this.redoStack.length = 0;
@@ -110,18 +114,25 @@ export class CompositionStore {
       recipe: this.state,
       savedId: this.savedId,
       savedContent: this._savedContent,
+      docToken: this.docToken,
     }));
     const entry = JSON.parse(from.pop());
     const recipe = entry.recipe || entry;
-    if ('savedId' in entry) {
-      this.savedId = entry.savedId;
-      this._savedContent = entry.savedContent;
+    const sameDoc = entry.docToken === this.docToken;
+    if (!sameDoc) {
+      if ('docToken' in entry) this.docToken = entry.docToken;
+      if ('savedId' in entry) {
+        this.savedId = entry.savedId;
+        this._savedContent = entry.savedContent;
+      }
     }
     if (this.savedId) recipe.id = this.savedId;
     recipe.revision = this.state.revision + 1;
     const selection = this.selectedClipId;
+    const solo = this.soloTrackId;
     this._replaceState(recipe);
     if (recipe.clips.some((c) => c.id === selection)) this.selectedClipId = selection;
+    if (solo && recipe.tracks.some((t) => t.id === solo)) this.soloTrackId = solo;
     this.dirty = recipeContent(this.state) !== this._savedContent;
     this._notify();
   }
@@ -143,6 +154,7 @@ export class CompositionStore {
     state.durationTicks = computeCompositionDurationTicks(state.clips);
     state.revision ||= 1;
     this._replaceState(state);
+    this.docToken++;
     this.undoStack.length = this.redoStack.length = 0;
     this.savedId = savedId;
     this.dirty = dirty;
@@ -164,22 +176,25 @@ export class CompositionStore {
     this.loadRecipe(this.discardTarget(savedRecipe), this.savedId);
   }
 
-  // A rename changes disk metadata only. Keep any unsaved clip edits in the editor.
-  markSaved(recipe, { preserveTitle = false } = {}) {
-    const title = preserveTitle ? this.state.titleZh : recipe.titleZh;
+  // A rename or async save commits a new disk baseline without clobbering another document or in-flight undo/redo.
+  markSaved(recipe, { preserveTitle = false, docToken = this.docToken } = {}) {
+    const isCurrentDoc = docToken === this.docToken;
+    const title = preserveTitle && isCurrentDoc ? this.state.titleZh : recipe.titleZh;
     const savedContent = recipeContent(recipe);
     // Undoing a clip edit must not undo a disk rename or compare with an
     // obsolete saved version. Keep snapshots of other documents independent.
     for (const stack of [this.undoStack, this.redoStack]) {
       for (let i = 0; i < stack.length; i++) {
         const entry = JSON.parse(stack[i]);
-        if (entry.savedId !== this.savedId || entry.recipe.id !== this.state.id) continue;
+        const matchDoc = entry.docToken === docToken;
+        if (!matchDoc) continue;
         entry.savedId = entry.recipe.id = recipe.id;
-        if (entry.recipe.titleZh === this.state.titleZh) entry.recipe.titleZh = title;
+        if (!preserveTitle && isCurrentDoc && entry.recipe.titleZh === this.state.titleZh) entry.recipe.titleZh = title;
         entry.savedContent = savedContent;
         stack[i] = JSON.stringify(entry);
       }
     }
+    if (!isCurrentDoc) return;
     this.savedId = recipe.id;
     if (this.state.id !== recipe.id || this.state.titleZh !== title) {
       this.state.id = recipe.id;
@@ -337,6 +352,14 @@ export class CompositionStore {
   }
 
   addTrail({ titleZh = '世界空间拖尾', parentId = null, startTick = 0, trail } = {}) {
+    return this._addAttachment('trail', titleZh, parentId, startTick, trail);
+  }
+
+  addEmitter({ titleZh = '世界空间粒子', parentId = null, startTick = 0, emitter } = {}) {
+    return this._addAttachment('emitter', titleZh, parentId, startTick, emitter);
+  }
+
+  _addAttachment(kind, titleZh, parentId, startTick, config) {
     const { clips } = this.state;
     const parent = parentId == null ? this.getSelectedClip() : clips.find((c) => c.id === parentId);
     if (parentId != null && !parent) throw new Error('找不到父节点');
@@ -345,7 +368,7 @@ export class CompositionStore {
     const endTick = target ? timings.get(target.id).endTick
       : clips.length ? Math.max(...Array.from(timings.values(), (t) => t.endTick)) : this.state.durationTicks;
     startTick = Math.max(0, Math.round(startTick));
-    return this._addOnNewTrack(makeTrail(`clip_${this.clipSeq}`, titleZh, target?.id ?? null, startTick, endTick, trail));
+    return this._addOnNewTrack(makeAttachment(kind, `clip_${this.clipSeq}`, titleZh, target?.id ?? null, startTick, endTick, config));
   }
 
   _addOnNewTrack(clip) {
@@ -375,6 +398,7 @@ export class CompositionStore {
       kind: clip.kind,
       motion: { ...clip.motion, ...patch.motion },
       ...(clip.kind === 'trail' ? { trail: { ...clip.trail, ...patch.trail } } : {}),
+      ...(clip.kind === 'emitter' ? { emitter: { ...clip.emitter, ...patch.emitter } } : {}),
       palette: patch.palette ? { ...clip.palette, ...patch.palette } : clip.palette,
       orbitBend: patch.orbitBend ? { ...clip.orbitBend, ...patch.orbitBend } : clip.orbitBend,
       phaseRef: patch.phaseRef !== undefined ? patch.phaseRef : clip.phaseRef,
@@ -388,6 +412,8 @@ export class CompositionStore {
     }
     if (pushUndo) this._pushUndo();
     Object.assign(clip, next);
+    // Any manual edit becomes the fresh authored baseline for future bounded mutations (M2/M5).
+    delete clip._mutateBase;
     if (clip.startTick < 0) clip.startTick = 0;
     if (clip.endTick <= clip.startTick + 12) clip.endTick = clip.startTick + 12;
     this._emit();
@@ -444,6 +470,23 @@ export class CompositionStore {
     this._emit();
   }
 
+  /**
+   * Sprint B2: Deterministic bounded composition mutation committed as ONE single Undo step.
+   */
+  applyMutation({ seed = 101, lockedSlots = new Set(), intensity = 0.7 } = {}) {
+    const result = mutateComposition(this.state.clips, { seed, lockedSlots, intensity });
+    if (!result.changedCount) return result;
+    buildInstancePlan(result.clips);
+    resolveClipTimings(result.clips);
+    this._pushUndo();
+    this.state.clips = result.clips;
+    if (this.selectedClipId && !this.state.clips.some((c) => c.id === this.selectedClipId)) {
+      this.selectedClipId = this.state.clips[0]?.id || null;
+    }
+    this._emit();
+    return result;
+  }
+
   loadPresetFromEffectModules(effectId, effectTitleZh, modulesForEffect, { fireballOrbit = false } = {}) {
     // Prepare the entire replacement before changing the current document or undo history.
     const preset = {
@@ -459,10 +502,9 @@ export class CompositionStore {
     };
     if (fireballOrbit) {
       const core = modulesForEffect.find((m) => m.role === 'core');
-      const sparks = modulesForEffect.find((m) => m.role === 'spark');
-      if (!core || !sparks) throw new Error('未能提取火球核心与粒子');
-      append(makePivot('clip_1', '旋转枢纽', 0, core.durationTicks, ORBIT_PRESET));
-      modulesForEffect = [core, sparks];
+      if (!core) throw new Error('未能提取火球核心');
+      append(makePivot('clip_1', '旋转枢纽', 0, core.durationTicks || 960, ORBIT_PRESET));
+      modulesForEffect = [core];
     }
     for (const entry of modulesForEffect) {
       const index = preset.clips.length;
@@ -476,16 +518,17 @@ export class CompositionStore {
         clip.endTick = entry.durationTicks || 960;
         clip.inTick = 0;
         clip.outTick = entry.durationTicks || 960;
-        if (entry.role === 'core') {
-          clip.orbitBend = { enabled: true, strength: 1.0, axis: 'x' };
-        }
-        if (entry.role === 'spark') Object.assign(clip.motion, { cloneCount: 2, radius: 0.15 });
+        clip.orbitBend = { enabled: true, strength: 1.0, axis: 'x' };
       }
       append(clip);
     }
     if (fireballOrbit) {
       const core = preset.clips.find((c) => c.role === 'core');
-      append(makeTrail('clip_4', '🌊 火焰拖尾', core.id, 0, core.endTick, {
+      append(makeAttachment('emitter', 'clip_3', '世界空间火星', core.id, 0, core.endTick, {
+        space: 'world', renderKind: 'spark', rate: 65, burst: 8, lifetime: 0.65,
+        curlAmp: 0.55, drag: 1.1, gravity: [0, 0.45, 0],
+      }));
+      append(makeAttachment('trail', 'clip_4', '🌊 火焰拖尾', core.id, 0, core.endTick, {
         materialPreset: 'toon_flame', lifetimeSec: 0.65, widthStart: 0.56, widthEnd: 0.04, alignMode: 'camera',
       }));
     }
@@ -496,6 +539,7 @@ export class CompositionStore {
       return;
     }
     this._pushUndo();
+    this.docToken++;
     this.savedId = null;
     this._savedContent = null;
     preset.revision = this.state.revision;

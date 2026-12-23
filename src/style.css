@@ -1372,7 +1372,8 @@ button:disabled {
 /* --- Bottom Multi-Track 240Hz Timeline --- */
 .composer-timeline {
   height: var(--timeline-h);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1464,7 +1465,7 @@ button:disabled {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: 62px;
   overflow: hidden;
 }
 
@@ -1662,12 +1663,14 @@ button:disabled {
   z-index: 4;
 }
 
-.tl-trail-fade {
+.tl-trail-fade, .tl-emitter-fade {
   position: absolute;
   inset-block: 7px;
   background: linear-gradient(90deg, #34d3994d, transparent);
   pointer-events: none;
 }
+
+.tl-emitter-fade { background: linear-gradient(90deg, #facc154d, transparent); }
 
 .tl-clip {
   position: absolute;
@@ -2043,7 +2046,7 @@ button:disabled {
 .ci-title { flex: 1 1 100px; }
 .ci-error:not(:empty) { padding: 6px 0; color: var(--err); }
 .ci-motion:empty { display: none; }
-.ci-motion, .ci-trail-controls {
+.ci-motion, .ci-trail-controls, .ci-emitter-controls {
   display: grid;
   gap: 7px;
   margin: 9px 0;
@@ -2061,8 +2064,8 @@ button:disabled {
 .motion-parent { display: flex; align-items: end; gap: 8px; }
 .motion-parent > label:first-child { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .motion-parent > label:nth-child(2), .motion-facing { display: flex; align-items: center; gap: 3px; min-height: 24px; }
-:is(.ci-motion, .ci-trail-controls) :is(input, select) { accent-color: var(--accent-2); margin: 0; min-width: 0; }
-:is(.ci-motion, .ci-trail-controls) :is(input[type=number], select) {
+:is(.ci-motion, .ci-trail-controls, .ci-emitter-controls) :is(input, select) { accent-color: var(--accent-2); margin: 0; min-width: 0; }
+:is(.ci-motion, .ci-trail-controls, .ci-emitter-controls) :is(input[type=number], select) {
   width: 100%;
   background: #0a111d;
   border: 1px solid #304057;
@@ -2071,7 +2074,7 @@ button:disabled {
   border-radius: 4px;
   font-size: 11px;
 }
-:is(.ci-motion, .ci-trail-controls) :is(input, select):focus-visible { outline: 1px solid var(--accent-2); }
+:is(.ci-motion, .ci-trail-controls, .ci-emitter-controls) :is(input, select):focus-visible { outline: 1px solid var(--accent-2); }
 .motion-field { display: grid; grid-template-columns: 82px 1fr 58px; align-items: center; gap: 6px; }
 .motion-vector, .motion-vector label { display: flex; align-items: center; gap: 4px; }
 .motion-vector span { width: 84px; flex: none; }
@@ -2080,8 +2083,178 @@ button:disabled {
 .motion-vector label:nth-last-of-type(2):not(:first-of-type) { color: #78e9b7; }
 .motion-vector label:last-of-type { color: #8cc7ff; }
 .ci-pivot .ci-grid > label:is(:nth-child(3), :nth-child(4), :nth-child(n+8)) { display: none; }
-.ci-trail .ci-grid > label:is(:nth-child(3), :nth-child(4)) { display: none; }
-:is(.ci-pivot, .ci-trail) .ci-grid > label:nth-child(-n+2) { grid-column: span 2; }
+:is(.ci-trail, .ci-emitter) .ci-grid > label:is(:nth-child(3), :nth-child(4)) { display: none; }
+:is(.ci-pivot, .ci-trail, .ci-emitter) .ci-grid > label:nth-child(-n+2) { grid-column: span 2; }
+#tlAddEmitterBtn, .gizmo-bar [data-emitter] { border-color: #755225; color: #ffda83; }
+#tlMutateBtn { border-color: #6b3b8c; color: #e9b8ff; }
+#tlWorkshopBtn { border-color: #2f5b75; color: #9ee3ff; }
+#tlWorkshopBtn[aria-pressed=true] { background: #14364a; border-color: var(--accent-2); color: #d6f8ff; }
+
+.tl-workshop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  padding: 4px 10px;
+  flex-shrink: 0;
+  max-height: 76px;
+  overflow-y: auto;
+  background: linear-gradient(90deg, #13192b, #191529);
+  border-bottom: 1px solid #2b3550;
+  font-size: 11px;
+}
+
+.tl-ws-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.tl-slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #2d3a54;
+  background: #0d1322;
+  color: #9aa9c4;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.tl-slot-chip.occupied {
+  border-color: #365678;
+  color: #dceafe;
+  background: #122138;
+}
+
+.tl-slot-chip.locked {
+  border-color: #d97706;
+  background: #2b1d0c;
+  color: #fde68a;
+}
+
+.tl-slot-count {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.tl-slot-lock { font-size: 10px; }
+
+.tl-ws-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #cbd5e1;
+}
+
+.tl-ws-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+}
+
+.tl-ws-controls input[type=number] {
+  width: 66px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.tl-ws-controls input[type=range] {
+  width: 68px;
+  accent-color: #c084fc;
+}
+
+.tl-ws-controls button {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.tl-ws-note {
+  color: #e9b8ff;
+  font-size: 10.5px;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-contract-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(14, 21, 37, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 10.5px;
+}
+
+.ci-slot-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ci-contract-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ci-contract-pill.safe {
+  background: rgba(52, 211, 153, 0.15);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.ci-contract-pill.bespoke {
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+.ci-contract-note {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+  flex: 1 1 100%;
+}
+.ci-emitter-controls { background: #211e1b; border-color: #57432b; }
+.ci-emitter-controls .motion-heading { color: #ffda83; }
+.ci-emitter-hint { color: #c3b9ac; line-height: 1.5; }
+.ci-emitter-grid, .ci-particle-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.ci-emitter-grid label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.ci-emitter-grid input[type=color] { width: 100%; height: 23px; padding: 0; cursor: pointer; border: 0; background: none; }
+.ci-particle-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ci-particle-kinds button { padding: 5px 0; font-size: 11px; }
+.ci-particle-kinds [aria-pressed=true] { border-color: #f6b94f; color: #ffdf95; background: #49341e; }
+.ci-particle-kinds small { display: block; opacity: 0.78; font: 10px var(--mono); }
+.ci-particle-kinds span { display: block; width: 22px; height: 22px; margin: 0 auto 4px; }
+[data-render-kind=glow] span { background: radial-gradient(white, #ffe596, #ff900052 49%, transparent 71%); }
+[data-render-kind=spark] span { background: radial-gradient(ellipse 15% 65%, #fffce1, #ff9b18 48%, transparent); transform: rotate(38deg); }
+[data-render-kind=shard] span { background: conic-gradient(#d6ffff, #3f7edd, #a4e6ff, #d6ffff); clip-path: polygon(55% 0, 83% 57%, 45% 100%, 16% 45%); }
+[data-render-kind=smoke] span { background: radial-gradient(circle at 49% 39%, #ecf4ff 33%, transparent 36%), radial-gradient(circle at 33% 60%, #a9bacc 31%, transparent 34%), radial-gradient(circle at 68% 63%, #d3dbe9 29%, transparent 32%); }
 .ci-trail-controls { background: #102329; border-color: #265249; }
 .ci-trail-controls .motion-heading { color: #acffdc; }
 .ci-trail-presets, .ci-trail-selects { display: grid; gap: 4px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -2139,7 +2312,7 @@ button:disabled {
 .clip-inspector-host { container: inspector / inline-size; }
 @container inspector (max-width: 370px) {
   .ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  :is(.ci-pivot, .ci-trail) .ci-grid > label:nth-child(-n+2) { grid-column: span 1; }
+  :is(.ci-pivot, .ci-trail, .ci-emitter) .ci-grid > label:nth-child(-n+2) { grid-column: span 1; }
   .motion-vector input[type=number] { padding-inline: 2px; }
   .motion-modes button { flex-basis: 42%; }
 }

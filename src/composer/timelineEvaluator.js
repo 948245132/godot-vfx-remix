@@ -1,4 +1,4 @@
-import { normalizeTrail } from './motionEvaluator.js';
+import { normalizeEmitter, normalizeTrail } from './motionEvaluator.js';
 
 /**
  * Shared 240Hz integer-tick Timeline Evaluator (used by both ThreeModulePlayer and Godot vfx_driver.gd).
@@ -134,12 +134,13 @@ export function computeCompositionDurationTicks(clips) {
   for (const c of clips) {
     const endTick = timings?.get(c.id)?.endTick ?? c.endTick;
     if (endTick > maxEnd) maxEnd = endTick;
-    if (c.kind === 'trail') {
+    if (c.kind === 'trail' || c.kind === 'emitter') {
       const chain = [];
       for (let p = c; p && chain.length < clips.length; p = byId.get(p.parentId)) chain.push(p);
       const window = attachmentWindow(chain, timings);
       if (window.endTick > window.startTick) {
-        maxEnd = Math.max(maxEnd, window.endTick + secToTicks(normalizeTrail(c.trail).lifetimeSec));
+        const life = c.kind === 'trail' ? normalizeTrail(c.trail).lifetimeSec : normalizeEmitter(c.emitter).lifetime;
+        maxEnd = Math.max(maxEnd, window.endTick + secToTicks(life));
       }
     }
   }

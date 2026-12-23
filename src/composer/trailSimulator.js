@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { evaluateLocalMotionTransform, normalizeTrail } from './motionEvaluator.js';
+import { evaluateLocalMotionTransform, instanceChain, normalizeTrail } from './motionEvaluator.js';
 import { attachmentWindow, secToTicks, ticksToSec, TICK_RATE } from './timelineEvaluator.js';
 
 const f32 = Math.fround;
@@ -10,11 +10,9 @@ function roundVector(v) {
 }
 
 export function trailChain(plan, path) {
-  const slots = new Map(plan.map((slot) => [slot.path, slot]));
-  const chain = [];
-  for (let slot = slots.get(path); slot; slot = slots.get(slot.parentPath)) chain.push(slot);
-  if (chain[0]?.clip.kind !== 'trail') throw new Error('找不到拖尾实例 ' + path);
-  return chain.reverse();
+  const chain = instanceChain(plan, path);
+  if (chain.at(-1).clip.kind !== 'trail') throw new Error('找不到拖尾实例 ' + path);
+  return chain;
 }
 
 function transportSide(tangent, previous) {

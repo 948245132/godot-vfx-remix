@@ -1,8 +1,10 @@
-import { buildExportPlan, evaluateLocalMotionTransform } from '../composer/motionEvaluator.js';
+import { buildExportPlan, evaluateLocalMotionTransform, instanceChain } from '../composer/motionEvaluator.js';
 import { computeCompositionDurationTicks, resolveClipTimings } from '../composer/timelineEvaluator.js';
 import { normalizeOrbitBend, normalizePalette } from '../composer/palettePresets.js';
 import { createTrailSampler, trailChain } from '../composer/trailSimulator.js';
 import { buildTrailGodotShader } from '../composer/trailMaterials.js';
+import { createParticleSimulator } from '../composer/particleSimulator.js';
+import { buildEmitterGodotShader, createEmitterGeometry } from '../composer/emitterMaterials.js';
 import { upgradeGodotShaderSource } from './glslToGdshader.js';
 import { createEmission } from './emittedFiles.js';
 import { uint8ToBase64 } from './pngEncoder.js';
@@ -24,6 +26,15 @@ import { uint8ToBase64 } from './pngEncoder.js';
 function f(n) {
   if (!Number.isFinite(n)) return '0';
   return Number(n.toFixed(6)).toString();
+}
+
+// Godot 4 `.tscn` VariantParser parses bare `1` as TYPE_INT, which ShaderMaterial silently ignores
+// for `uniform float`! Always emit a decimal point for float shader_parameters.
+function ff(n) {
+  if (!Number.isFinite(n)) return '0.0';
+  const clamped = Math.max(-1e12, Math.min(1e12, n));
+  const s = clamped.toFixed(6).replace(/\.?0+$/, '').replace(/^-0$/, '0');
+  return s.includes('.') ? s : `${s}.0`;
 }
 
 function simpleHash(strOrBytes) {
@@ -84,7 +95,7 @@ function hexToSrgbVec(hex) {
 function formatGodotUniformParam(uVal) {
   if (!uVal) return null;
   switch (uVal.kind) {
-    case 'float': return f(uVal.v);
+    case 'float': return ff(uVal.v);
     case 'bool': return uVal.v ? 'true' : 'false';
     case 'vec2': return `Vector2(${f(uVal.v[0])}, ${f(uVal.v[1])})`;
     case 'vec3': return `Vector3(${f(uVal.v[0])}, ${f(uVal.v[1])}, ${f(uVal.v[2])})`;
@@ -167,6 +178,31 @@ function relocateNodeWithLinker(node, srcBytes, linker) {
     if (inst.attrTex?.buf) inst.attrTex.buf = linker.intern(srcBytes, inst.attrTex.buf);
   }
   return copy;
+}
+
+function linkEmitter(linker, plan, path, timings, duration, rootName, shader) {
+  const sim = createParticleSimulator(instanceChain(plan, path), timings);
+  const { counts, offsets, transforms, colors, steps, motion, appearance, ...baked } = sim.bake(duration);
+  baked.steps = linker.internArray(steps);
+  baked.motion = linker.internArray(motion);
+  baked.appearance = linker.internArray(appearance);
+  const geometry = createEmitterGeometry(sim.config.renderKind);
+  const { position, normal, uv } = geometry.attributes;
+  const meshData = {
+    vertexCount: position.count, primitive: 'triangles',
+    position: linker.internArray(position.array), normal: linker.internArray(normal.array),
+    uv: linker.internArray(uv.array), indices: linker.internArray(Uint32Array.from(geometry.index.array)),
+  };
+  geometry.dispose();
+  return {
+    name: `Emitter_${rootName}`, kind: 'multimesh', sourceKind: 'emitter', worldSpace: sim.config.space === 'world',
+    shaderFile: shader.filePath, meshData, baked,
+    instancing: {
+      maxInstances: sim.config.maxParticles, counts: linker.internArray(counts), offsets: linker.internArray(offsets),
+      transforms: { dynamic: true, buf: linker.internArray(transforms) },
+      colors: { dynamic: true, buf: linker.internArray(colors) },
+    },
+  };
 }
 
 function buildCompositeDriverScript() {
@@ -286,6 +322,7 @@ func seek_tick(tick: int) -> void:
 	if not _initialized:
 		return
 	var orbit_ctx_by_path: Dictionary = {}
+	var fading_local: Array[Node3D] = []
 	var self_world: Transform3D = global_transform if is_inside_tree() else Transform3D.IDENTITY
 	for clip: Dictionary in _clips:
 		var root_node: Node3D = clip["root"]
@@ -306,30 +343,40 @@ func seek_tick(tick: int) -> void:
 		# The logical anchor follows its parent, the root-level mesh outlives it.
 		if clip["kind"] == "trail":
 			_apply_trail(clip, tick, clip_age_sec)
+		elif clip["kind"] == "emitter":
+			if _apply_emitter(clip, tick) and clip["emitter"]["space"] == "local":
+				fading_local.append(root_node)
 		var parent_active: bool = parent_path == null or (parent_node != null and parent_node.visible)
-		if not parent_active or tick < start_t or tick >= end_t:
-			root_node.visible = false
-			continue
 		var in_t: int = int(clip["inTick"])
 		var out_t: int = int(clip["outTick"])
 		var span: float = maxf(1.0, float(out_t - in_t))
 		var speed: float = maxf(0.05, float(clip["speed"]))
 		var age_ticks: float = float(tick - start_t) * speed
 		var mode: String = str(clip["loopMode"])
+		root_node.visible = parent_active and tick >= start_t and tick < end_t and (mode != "once" or age_ticks < span)
+		if not root_node.visible:
+			if clip["kind"] == "module":
+				for st: Dictionary in clip["states"]:
+					var payload: Node3D = st["node"]
+					payload.visible = false
+			continue
 		var local_tick: float = 0.0
 		match mode:
 			"once":
-				if age_ticks >= span:
-					root_node.visible = false
-					continue
 				local_tick = age_ticks
 			"hold":
 				local_tick = minf(age_ticks, span - 1.0)
 			_:
 				local_tick = fposmod(age_ticks, span)
-		root_node.visible = true
 		if clip["kind"] == "module":
 			_apply_clip_time(clip, (float(in_t) + local_tick) / TICK_RATE, inherited_orbit)
+
+	# Keep the transform chain for local fades without reactivating expired payloads.
+	for anchor: Node3D in fading_local:
+		var ancestor: Node3D = anchor
+		while ancestor != self and not ancestor.visible:
+			ancestor.visible = true
+			ancestor = ancestor.get_parent_node_3d()
 
 func _process(delta: float) -> void:
 	if not _initialized:
@@ -375,7 +422,7 @@ func _load_and_build() -> void:
 			continue
 		var states: Array = []
 		for nd: Dictionary in cd.get("nodes", []):
-			var target_parent: Node = self if nd["kind"] == "trail" else clip_root
+			var target_parent: Node = self if nd["kind"] == "trail" or bool(nd.get("worldSpace", false)) else clip_root
 			var target: Node = target_parent.get_node_or_null(NodePath(str(nd["name"])))
 			if target == null:
 				continue
@@ -413,6 +460,15 @@ func _load_and_build() -> void:
 					mm.visible_instance_count = int(inst_info["maxInstances"])
 					target.multimesh = mm
 					state_mat_setup(target, st, nd, base_dir, loaded_textures)
+					if cd["kind"] == "emitter":
+						target.transform = Transform3D.IDENTITY
+						var buffer: PackedFloat32Array = PackedFloat32Array()
+						buffer.resize(mm.instance_count * 16)
+						st["buffer"] = buffer
+						st["counts"] = _read_u32(inst_info["counts"])
+						st["offsets"] = _read_u32(inst_info["offsets"])
+						st["steps"] = _read_u32(nd["baked"]["steps"])
+						st["appearance"] = _read_f32(nd["baked"]["appearance"])
 
 					if bool(inst_info.get("identityTransforms", false)):
 						for i: int in range(mm.instance_count):
@@ -480,6 +536,73 @@ func _read_u32(desc: Dictionary) -> PackedInt32Array:
 	var offset: int = int(desc["offset"])
 	var blen: int = int(desc["byteLength"])
 	return _bundle.slice(offset, offset + blen).to_int32_array()
+
+func _apply_emitter(clip: Dictionary, tick: int) -> bool:
+	var st: Dictionary = clip["states"][0]
+	var baked: Dictionary = st["meta"]["baked"]
+	var inst: Dictionary = st["meta"]["instancing"]
+	var target: MultiMeshInstance3D = st["node"]
+	var mm: MultiMesh = target.multimesh
+	var age: int = tick - int(baked["startTick"])
+	var lifetime: int = int(baked["lifetimeTicks"])
+	var frame_step: int = int(baked["frameStep"])
+	var frame: int = floori(float(age) / frame_step)
+	var buffer: PackedFloat32Array = st["buffer"]
+	var count: int = 0
+	if age >= 0 and tick < int(baked["endTick"]) + lifetime and frame < int(baked["totalFrames"]):
+		if age % frame_step == 0:
+			count = int(st["counts"][frame])
+			if count > 0:
+				var first: int = int(st["offsets"][frame])
+				var transforms: PackedFloat32Array = _read_f32_slice(inst["transforms"]["buf"], first * 12, count * 12)
+				var colors: PackedFloat32Array = _read_f32_slice(inst["colors"]["buf"], first * 4, count * 4)
+				for i: int in range(count):
+					for j: int in range(12):
+						buffer[i * 16 + j] = transforms[i * 12 + j]
+					for j: int in range(4):
+						buffer[i * 16 + 12 + j] = colors[i * 4 + j]
+		else:
+			count = _emitter_subframe(st, buffer, baked, age, lifetime)
+	if count > 0:
+		mm.buffer = buffer
+	mm.visible_instance_count = count
+	target.visible = count > 0
+	return target.visible
+
+# A motion record holds three rows of (unscaled basis, position, drift per tick)
+# and the particle age. Never interpolate across a birth or a change in ordering.
+func _emitter_subframe(st: Dictionary, buffer: PackedFloat32Array, baked: Dictionary, age: int, lifetime: int) -> int:
+	var step_ticks: int = int(baked["stepTicks"])
+	var step_index: int = floori(float(age) / step_ticks)
+	var sub: int = age % step_ticks
+	var steps: PackedInt32Array = st["steps"]
+	if step_index < 0 or step_index + 1 >= steps.size():
+		return 0
+	var first: int = steps[step_index]
+	var size: int = steps[step_index + 1] - first
+	if size == 0:
+		return 0
+	var m: PackedFloat32Array = _read_f32_slice(baked["motion"], first * 16, size * 16)
+	var lut: PackedFloat32Array = st["appearance"]
+	var count: int = 0
+	for i: int in range(0, m.size(), 16):
+		var particle_age: int = int(m[i + 15]) + sub
+		if particle_age >= lifetime:
+			continue
+		var k: int = particle_age * 5
+		var s: float = lut[k + 4]
+		var out: int = count * 16
+		for row: int in range(3):
+			var j: int = i + row * 5
+			buffer[out] = m[j] * s
+			buffer[out+1] = m[j+1] * s
+			buffer[out+2] = m[j+2] * s
+			buffer[out+3] = m[j+3] + m[j+4] * sub
+			out += 4
+		for j: int in range(4):
+			buffer[out+j] = lut[k+j]
+		count += 1
+	return count
 
 func _apply_trail(clip: Dictionary, tick: int, seconds: float) -> void:
 	var st: Dictionary = clip["states"][0]
@@ -694,8 +817,10 @@ func _apply_clip_time(clip: Dictionary, local_sec: float, orbit_ctx: Dictionary 
 			var q: Quaternion = Quaternion(t0[4], t0[5], t0[6], t0[7]).normalized().slerp(Quaternion(t1[4], t1[5], t1[6], t1[7]).normalized(), frac)
 			var scl: Vector3 = Vector3(t0[8], t0[9], t0[10]).lerp(Vector3(t1[8], t1[9], t1[10]), frac)
 			node.transform = Transform3D(Basis(q), pos - origin).scaled_local(scl)
-		elif bool(clip["lockOrigin"]):
-			node.position = _vec(nd["initialFrame"]["pos"]) - origin
+		else:
+			node.visible = bool(nd["initialFrame"].get("visible", true))
+			if bool(clip["lockOrigin"]):
+				node.position = _vec(nd["initialFrame"]["pos"]) - origin
 
 		if nd["kind"] == "point_light" and node is OmniLight3D:
 			var lf: PackedFloat32Array = _read_f32_slice(nd["lightTrack"], f0 * 5, 5)
@@ -901,6 +1026,13 @@ export async function compileCompositionToGodot(recipe, loadedAssetsMap) {
           uTrailWidth: { kind: 'vec2', v: [clip.trail.widthStart, clip.trail.widthEnd] },
         } : {},
       });
+    } else if (clip.kind === 'emitter') {
+      const shader = buildEmitterGodotShader(clip.emitter.renderKind);
+      shaderByHash.set(shader.filePath, shader);
+      const node = linkEmitter(linker, plan, path, resolvedTimings, resolvedDurationTicks, rootName, shader);
+      ir.sampleFps = node.baked.sampleFps;
+      ir.totalFrames = node.baked.totalFrames;
+      linkedNodes.push(node);
     }
     const parentRoot = rootPaths.get(parentPath) || '.';
     const rootPath = parentPath ? parentRoot + '/' + rootName : rootName;
@@ -915,6 +1047,7 @@ export async function compileCompositionToGodot(recipe, loadedAssetsMap) {
       path, parentPath, slotIndex, rootName, rootPath, parentRoot,
       motion: clip.motion,
       trail: clip.trail,
+      emitter: clip.emitter,
       palette,
       orbitBend,
       lockOrigin: clip.lockOrigin,
@@ -1014,14 +1147,14 @@ export async function compileCompositionToGodot(recipe, loadedAssetsMap) {
           `render_priority = ${prio}`,
           `shader = ExtResource("${shaderExtId}")`,
           `shader_parameter/u__vfx_tint = Color(${f(tintRgb[0])}, ${f(tintRgb[1])}, ${f(tintRgb[2])}, 1)`,
-          `shader_parameter/u__vfx_opacity = ${f(clip.opacity)}`,
-          `shader_parameter/u__vfx_emission = ${f(clip.emission)}`,
-          `shader_parameter/u__vfx_pal_enabled = ${pal.enabled ? '1' : '0'}`,
+          `shader_parameter/u__vfx_opacity = ${ff(clip.opacity)}`,
+          `shader_parameter/u__vfx_emission = ${ff(clip.emission)}`,
+          `shader_parameter/u__vfx_pal_enabled = ${pal.enabled ? '1.0' : '0.0'}`,
           `shader_parameter/u__vfx_pal_edge = Color(${f(edgeSrgb[0])}, ${f(edgeSrgb[1])}, ${f(edgeSrgb[2])}, 1)`,
           `shader_parameter/u__vfx_pal_mid = Color(${f(midSrgb[0])}, ${f(midSrgb[1])}, ${f(midSrgb[2])}, 1)`,
           `shader_parameter/u__vfx_pal_core = Color(${f(coreSrgb[0])}, ${f(coreSrgb[1])}, ${f(coreSrgb[2])}, 1)`,
-          `shader_parameter/u__vfx_pal_strength = ${f(pal.strength)}`,
-          `shader_parameter/u__vfx_pal_exposure = ${f(pal.exposure)}`,
+          `shader_parameter/u__vfx_pal_strength = ${ff(pal.strength)}`,
+          `shader_parameter/u__vfx_pal_exposure = ${ff(pal.exposure)}`,
         ];
 
         for (const [uName, uVal] of Object.entries(nd.staticUniforms || {})) {
@@ -1031,11 +1164,12 @@ export async function compileCompositionToGodot(recipe, loadedAssetsMap) {
         subRes.push(matLines.join('\n'));
 
         const nodeType = nd.kind === 'multimesh' ? 'MultiMeshInstance3D' : 'MeshInstance3D';
-        const worldTrail = nd.kind === 'trail';
-        nodeLines.push(`[node name="${nd.name}" type="${nodeType}" parent="${worldTrail ? '.' : clip.rootPath}"]`);
-        nodeLines.push(worldTrail ? 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)'
+        const attachment = clip.kind === 'trail' || clip.kind === 'emitter';
+        const atRoot = nd.kind === 'trail' || nd.worldSpace;
+        nodeLines.push(`[node name="${nd.name}" type="${nodeType}" parent="${atRoot ? '.' : clip.rootPath}"]`);
+        nodeLines.push(attachment ? 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)'
           : `transform = ${makeTransform3DFromFrame(nd.initialFrame)}`);
-        if (worldTrail || !nd.initialFrame.visible) nodeLines.push('visible = false');
+        if (attachment || !nd.initialFrame.visible) nodeLines.push('visible = false');
         nodeLines.push(`material_override = SubResource("${matSubId}")`);
         nodeLines.push('cast_shadow = 0');
         nodeLines.push('extra_cull_margin = 16384.0');

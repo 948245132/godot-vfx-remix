@@ -149,6 +149,7 @@ export class SkillLibrary {
     if (this.busy) return false;
     const { store, timeline, activeVariant } = this;
     const state = store.state;
+    const docToken = store.docToken;
     const revision = state.revision;
     const existingId = renamingId || overwriteId;
     const id = requestedId || existingId || slugifySkillId(titleZh);
@@ -180,8 +181,9 @@ export class SkillLibrary {
           this.setVariant(item.recipe, true);
         }
       } else if (!renamingId || store.savedId === renamingId) {
-        const unchanged = state === store.state && revision === state.revision;
-        if (state === store.state) store.markSaved(item.recipe, { preserveTitle: !unchanged });
+        const sameDoc = store.docToken === docToken;
+        const unchanged = sameDoc && state === store.state && revision === state.revision;
+        store.markSaved(item.recipe, { preserveTitle: !unchanged, docToken: renamingId ? store.docToken : docToken });
         clean = unchanged && !store.dirty;
       }
       if (this.dialog.open) this.dialog.close(clean ? 'saved' : '');

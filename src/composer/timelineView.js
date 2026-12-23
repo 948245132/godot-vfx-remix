@@ -1,4 +1,5 @@
 import { TICK_RATE, attachmentWindow, resolveClipTimings, secToTicks, ticksToSec } from './timelineEvaluator.js';
+import { ATOM_SLOTS, ATOM_SLOT_MAP, classifyClipToAtomSlot, summarizeAtomSlots } from './atomWorkshop.js';
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -28,6 +29,7 @@ const ROLE_COLORS = {
 };
 
 function clipTitle(clip) {
+  if (clip.kind === 'emitter') return '✨ ' + clip.titleZh.replace(/^✨\s*/, '');
   if (clip.kind === 'trail') return '🌊 ' + clip.titleZh.replace(/^🌊\s*/, '');
   const prefix = clip.kind === 'pivot' ? '🎯 ' : clip.runtimeSource?.live ? '实时 · ' : '';
   return prefix + clip.titleZh;
@@ -43,24 +45,126 @@ function clipTitle(clip) {
  *  - Track Mute (M) / Solo (S) / +Track / Undo / Redo / Clear
  */
 export class TimelineView {
-  constructor(container, store, { onSeekTick, onDropModule, onSave, onSaveAs, onRename, onAddPivot, onAddTrail }) {
+  constructor(container, store, { onSeekTick, onDropModule, onSave, onSaveAs, onRename, onAddPivot, onAddTrail, onAddEmitter, onMutate }) {
     this.container = container;
     this.store = store;
     this.onSeekTick = onSeekTick;
     this.onDropModule = onDropModule;
+    this.onMutate = onMutate;
 
     this.pxPerSec = 140;
     this.currentTick = 0;
     this.dragGhost = null;
+    this.workshopOpen = false;
+    this.lockedSlots = new Set();
+    this.mutateSeed = 101;
+    this.mutateIntensity = 0.7;
+    this.lastMutateNote = '';
 
     this._renderShell();
     this.container.querySelector('#tlAddPivotBtn').onclick = onAddPivot;
     this.container.querySelector('#tlAddTrailBtn').onclick = onAddTrail;
+    this.container.querySelector('#tlAddEmitterBtn').onclick = onAddEmitter;
+    this.mutateBtn.onclick = () => this._runMutate();
+    this.workshopBtn.onclick = () => {
+      this.workshopOpen = !this.workshopOpen;
+      this.workshopBtn.setAttribute('aria-pressed', String(this.workshopOpen));
+      this.workshopBar.classList.toggle('hidden', !this.workshopOpen);
+      if (this.workshopOpen) this._renderWorkshopBar();
+    };
     this.saveBtn.onclick = onSave;
     this.saveAsBtn.onclick = onSaveAs;
     this.renameBtn.onclick = onRename;
     this.store.subscribe(() => this.render());
     this.render();
+  }
+
+  _readSeedFromControl() {
+    if (!this.workshopOpen) return this.mutateSeed;
+    const seedInp = this.workshopBar?.querySelector('#tlWsSeed');
+    if (seedInp) {
+      const n = seedInp.valueAsNumber;
+      if (Number.isFinite(n)) {
+        this.mutateSeed = Math.max(1, Math.min(999999, Math.trunc(n)));
+      }
+    }
+    return this.mutateSeed;
+  }
+
+  _runMutate() {
+    try {
+      const seed = this._readSeedFromControl();
+      const res = this.store.applyMutation({
+        seed,
+        lockedSlots: this.lockedSlots,
+        intensity: this.mutateIntensity,
+      });
+      this.mutateSeed = res.nextSeed;
+      this.lastMutateNote = res.summaryZh;
+      this.onMutate?.(res);
+      if (this.workshopOpen) this._renderWorkshopBar();
+    } catch (err) {
+      this.lastMutateNote = err.message || '变异失败';
+      this.onMutate?.({ summaryZh: this.lastMutateNote, error: true });
+      if (this.workshopOpen) this._renderWorkshopBar();
+    }
+  }
+
+  _renderWorkshopBar() {
+    if (!this.workshopBar) return;
+    const prevSeedInp = this.workshopBar.querySelector('#tlWsSeed');
+    const editingSeed = prevSeedInp && document.activeElement === prevSeedInp;
+    const seedDisplay = editingSeed ? prevSeedInp.value : String(this.mutateSeed);
+    const counts = summarizeAtomSlots(this.store.state.clips);
+    this.workshopBar.innerHTML = `
+      <div class="tl-ws-slots" title="点击槽位可锁定/解锁（锁定后一键变异将跳过该槽位）">
+        ${ATOM_SLOTS.map((slot) => {
+          const locked = this.lockedSlots.has(slot.id);
+          const count = counts[slot.id] || 0;
+          return `<button class="tl-slot-chip ${locked ? 'locked' : ''} ${count > 0 ? 'occupied' : ''}" data-slot="${slot.id}" title="${escapeHtml(slot.desc)} · 点击${locked ? '解锁' : '锁定'}">
+            <span>${slot.icon} ${escapeHtml(slot.zh.split(' ')[0])}</span>
+            <span class="tl-slot-count">${count}</span>
+            <span class="tl-slot-lock">${locked ? '🔒' : '🔓'}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="tl-ws-controls">
+        <label>种子 <input id="tlWsSeed" type="number" min="1" max="999999" step="1" value="${escapeHtml(seedDisplay)}" /></label>
+        <label>幅度 <input id="tlWsIntensity" type="range" min="0.15" max="1" step="0.05" value="${this.mutateIntensity}" /><span class="mono">${Math.round(this.mutateIntensity * 100)}%</span></label>
+        <button id="tlWsGoBtn" class="btn-accent" ${this.store.state.clips.length ? '' : 'disabled'}>🎲 生成变异</button>
+        ${this.lastMutateNote ? `<span class="tl-ws-note" title="${escapeHtml(this.lastMutateNote)}">${escapeHtml(this.lastMutateNote)}</span>` : ''}
+      </div>
+    `;
+    for (const btn of this.workshopBar.querySelectorAll('[data-slot]')) {
+      btn.onclick = () => {
+        const id = btn.dataset.slot;
+        if (this.lockedSlots.has(id)) this.lockedSlots.delete(id);
+        else this.lockedSlots.add(id);
+        this._renderWorkshopBar();
+      };
+    }
+    const seedInp = this.workshopBar.querySelector('#tlWsSeed');
+    const intInp = this.workshopBar.querySelector('#tlWsIntensity');
+    seedInp.oninput = () => {
+      const n = seedInp.valueAsNumber;
+      if (Number.isFinite(n) && n >= 1) {
+        this.mutateSeed = Math.max(1, Math.min(999999, Math.trunc(n)));
+      }
+    };
+    seedInp.onchange = () => {
+      const n = seedInp.valueAsNumber;
+      if (Number.isFinite(n)) {
+        this.mutateSeed = Math.max(1, Math.min(999999, Math.trunc(n)));
+        seedInp.value = String(this.mutateSeed);
+      } else {
+        seedInp.value = String(this.mutateSeed);
+      }
+    };
+    intInp.oninput = () => {
+      this.mutateIntensity = intInp.valueAsNumber;
+      intInp.nextElementSibling.textContent = `${Math.round(this.mutateIntensity * 100)}%`;
+    };
+    this.workshopBar.querySelector('#tlWsGoBtn').onclick = () => this._runMutate();
   }
 
   _renderShell() {
@@ -81,6 +185,9 @@ export class TimelineView {
           </select>
           <button id="tlAddPivotBtn" class="btn-ghost" title="创建三个等距旋转的挂载点">🎯 + 旋转枢纽</button>
           <button id="tlAddTrailBtn" class="btn-ghost" title="跟随选中的片段，沿运动路径留下世界空间拖尾">🌊 + 拖尾轨</button>
+          <button id="tlAddEmitterBtn" class="btn-ghost" title="挂载到选中的片段，发射世界或局部空间粒子">✨ + 粒子发射器</button>
+          <button id="tlMutateBtn" class="btn-ghost" title="按 7 槽位约束与种子安全变异整套技能（一步可撤销）">🎲 一键变异</button>
+          <button id="tlWorkshopBtn" class="btn-ghost" aria-pressed="false" title="展开 7 槽位原子工坊：锁定槽位、种子与变异幅度">🧬 原子工坊</button>
           <button id="tlAddTrackBtn" class="btn-ghost">+ 轨道</button>
           <button id="tlUndoBtn" class="btn-ghost" title="撤销">↶</button>
           <button id="tlRedoBtn" class="btn-ghost" title="重做">↷</button>
@@ -92,6 +199,7 @@ export class TimelineView {
           </label>
         </div>
       </div>
+      <div id="tlWorkshopBar" class="tl-workshop-bar hidden"></div>
       <div class="tl-body" id="tlBody">
         <div class="tl-ruler-row">
           <div class="tl-header-spacer">轨道 / 静音 · 独奏</div>
@@ -111,6 +219,9 @@ export class TimelineView {
     this.renameBtn = this.container.querySelector('#tlRenameBtn');
     this.saveStatus = this.container.querySelector('#tlSaveStatus');
     this.loopSelect = this.container.querySelector('#tlLoopSelect');
+    this.mutateBtn = this.container.querySelector('#tlMutateBtn');
+    this.workshopBtn = this.container.querySelector('#tlWorkshopBtn');
+    this.workshopBar = this.container.querySelector('#tlWorkshopBar');
     this.addTrackBtn = this.container.querySelector('#tlAddTrackBtn');
     this.undoBtn = this.container.querySelector('#tlUndoBtn');
     this.redoBtn = this.container.querySelector('#tlRedoBtn');
@@ -207,8 +318,10 @@ export class TimelineView {
       this.titleInput.value = state.titleZh || '自定义复合特效';
     }
     this.loopSelect.value = state.loopMode || 'loop';
+    this.mutateBtn.disabled = state.clips.length === 0;
     this.undoBtn.disabled = this.store.undoStack.length === 0;
     this.redoBtn.disabled = this.store.redoStack.length === 0;
+    if (this.workshopOpen) this._renderWorkshopBar();
     this.renameBtn.disabled = !this.store.savedId || this.saveBtn.disabled;
     this.renameBtn.title = this.store.savedId || '保存技能后即可重命名';
     if (this.lastState !== state || this.lastRevision !== state.revision || this.lastSavedId !== this.store.savedId) {
@@ -326,20 +439,23 @@ export class TimelineView {
           label.textContent = '↳ ' + only.titleZh;
           label.title += ' · 挂载于 ' + this.byId.get(only.parentId).titleZh;
         }
-        if (only.kind === 'pivot' || only.kind === 'trail') label.textContent = clipTitle(only);
+        if (only.kind !== 'module') label.textContent = clipTitle(only);
+      } else if (trackClips.some((c) => c.kind === 'emitter')) {
+        head.querySelector('.tl-track-name').textContent = '✨ ' + track.name.replace(/^✨\s*/, '');
       } else if (trackClips.some((c) => c.kind === 'trail')) {
         head.querySelector('.tl-track-name').textContent = '🌊 ' + track.name.replace(/^🌊\s*/, '');
       }
       for (const clip of trackClips) {
-        if (clip.kind === 'trail' && clip.enabled !== false) {
+        if ((clip.kind === 'trail' || clip.kind === 'emitter') && clip.enabled !== false) {
           const chain = [];
           for (let p = clip; p; p = this.byId.get(p.parentId)) chain.push(p);
           const window = attachmentWindow(chain, this.resolvedTimings);
           if (window.endTick > window.startTick) {
             const fade = document.createElement('div');
-            fade.className = 'tl-trail-fade';
+            fade.className = clip.kind === 'emitter' ? 'tl-emitter-fade' : 'tl-trail-fade';
             fade.style.left = ticksToSec(window.endTick) * this.pxPerSec + 'px';
-            fade.style.width = ticksToSec(secToTicks(clip.trail.lifetimeSec)) * this.pxPerSec + 'px';
+            const life = clip.kind === 'emitter' ? clip.emitter.lifetime : clip.trail.lifetimeSec;
+            fade.style.width = ticksToSec(secToTicks(life)) * this.pxPerSec + 'px';
             lane.appendChild(fade);
           }
         }
@@ -420,12 +536,13 @@ export class TimelineView {
 
     const parent = this.byId.get(clip.parentId);
     const badge = parent ? `↳ 挂载于: ${parent.titleZh}` : '';
+    const slotInfo = ATOM_SLOT_MAP[classifyClipToAtomSlot(clip)];
     const phaseTarget = clip.phaseRef?.clipId ? this.byId.get(clip.phaseRef.clipId) : null;
     const fxTags = [];
     if (clip.orbitBend?.enabled) fxTags.push('🌀弯');
     if (clip.palette?.enabled) fxTags.push('🎨');
     if (phaseTarget) fxTags.push(`⛓${phaseTarget.titleZh}`);
-    el.title = [clip.titleZh, badge, ...fxTags].filter(Boolean).join(' · ');
+    el.title = [clip.titleZh, slotInfo ? `${slotInfo.icon} ${slotInfo.zh}` : '', badge, ...fxTags].filter(Boolean).join(' · ');
     const thumbHtml = clip.thumbUrl
       ? `<img class="tl-clip-thumb" src="${escapeHtml(clip.thumbUrl)}" alt="" draggable="false" />`
       : '';

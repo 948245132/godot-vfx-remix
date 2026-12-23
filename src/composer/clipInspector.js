@@ -1,6 +1,7 @@
 import { resolveClipTimings, secToTicks, ticksToSec } from './timelineEvaluator.js';
 import { PALETTE_PRESETS, normalizeOrbitBend, normalizePalette } from './palettePresets.js';
 import { TRAIL_PRESETS } from './motionEvaluator.js';
+import { ATOM_SLOT_MAP, classifyClipToAtomSlot, inspectMaterialContract } from './atomWorkshop.js';
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -15,14 +16,43 @@ function escapeHtml(s) {
  * Controls clip timing, 3D offset/rotation/scale, tint/opacity/emission, speed, loopMode, and renderOrder.
  */
 export class ClipInspector {
-  constructor(container, store) {
+  constructor(container, store, { getLoadedAsset = null, getLoadState = null } = {}) {
     this.container = container;
     this.store = store;
+    this.getLoadedAsset = getLoadedAsset;
+    this.getLoadState = getLoadState;
     this.store.subscribe(() => {
       // Keep the active slider mounted until the native gesture ends.
       if (!this.updatingControl) this.render();
     });
     this.render();
+  }
+
+  _buildContractHtml(clip) {
+    const slotInfo = ATOM_SLOT_MAP[classifyClipToAtomSlot(clip)] || ATOM_SLOT_MAP.secondary;
+    const loadedAsset = clip.kind === 'module' && this.getLoadedAsset ? this.getLoadedAsset(clip.moduleId) : null;
+    const loadState = clip.kind === 'module' && this.getLoadState ? this.getLoadState(clip.moduleId) : null;
+    const contractInfo = inspectMaterialContract(clip, loadedAsset, { loadState });
+    return {
+      title: contractInfo.notes.join('；'),
+      html: `
+        <span class="ci-slot-pill">${slotInfo.icon} ${escapeHtml(slotInfo.zh)}</span>
+        <span class="ci-contract-pill ${contractInfo.safeBadge ? 'safe' : 'bespoke'}">${escapeHtml(contractInfo.contractZh || contractInfo.contract)}</span>
+        <span class="ci-contract-note">${escapeHtml(contractInfo.notes[0] || '')}</span>
+      `,
+    };
+  }
+
+  // Updates only the contract bar in place so active sliders/focus are never destroyed by async loads (B4).
+  refreshContract(moduleId = null) {
+    const clip = this.store.getSelectedClip();
+    if (!clip || clip.kind !== 'module') return;
+    if (moduleId && clip.moduleId !== moduleId) return;
+    const bar = this.container.querySelector('.ci-contract-bar');
+    if (!bar) return;
+    const { title, html } = this._buildContractHtml(clip);
+    bar.title = title;
+    bar.innerHTML = html;
   }
 
   setComposing(composing) {
@@ -42,15 +72,40 @@ export class ClipInspector {
     }
   }
 
+  attachmentSlider(config) {
+    return (key, label, min, max, step) => `
+      <label class="motion-field">
+        <span>${label}</span>
+        <input type="range" data-attachment-slider="${key}" min="${min}" max="${max}" step="${step}" value="${config[key]}" />
+        <input type="number" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${config[key]}" />
+      </label>`;
+  }
+
+  bindAttachmentSliders(section, clip, patch) {
+    for (const range of section.querySelectorAll('[data-attachment-slider]')) {
+      const key = range.dataset.attachmentSlider;
+      const number = range.nextElementSibling;
+      let editing = false;
+      range.oninput = () => {
+        this.updatingControl = true;
+        try {
+          patch({ [key]: range.valueAsNumber }, !editing);
+          number.value = clip[clip.kind][key];
+          editing = true;
+        } finally {
+          this.updatingControl = false;
+        }
+      };
+      range.onchange = () => { editing = false; };
+      number.onchange = () => Number.isFinite(number.valueAsNumber)
+        ? patch({ [key]: number.valueAsNumber }) : this.render();
+    }
+  }
+
   renderTrail(clip) {
     const section = this.container.querySelector('.ci-trail-controls');
     const t = clip.trail;
-    const slider = (key, label, min, max, step) => `
-      <label class="motion-field">
-        <span>${label}</span>
-        <input type="range" data-trail="${key}" min="${min}" max="${max}" step="${step}" value="${t[key]}" />
-        <input type="number" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${t[key]}" />
-      </label>`;
+    const slider = this.attachmentSlider(t);
     section.innerHTML = `
       <div class="motion-heading">🌊 世界空间拖尾 · 材质预设</div>
       <div class="ci-trail-presets">
@@ -84,23 +139,83 @@ export class ClipInspector {
     }
     section.querySelector('#ciTrailHz').onchange = (e) => patch({ sampleHz: Number(e.target.value) });
     section.querySelector('#ciTrailAlign').onchange = (e) => patch({ alignMode: e.target.value });
-    for (const range of section.querySelectorAll('[data-trail]')) {
-      const key = range.dataset.trail;
-      const number = range.nextElementSibling;
-      let editing = false;
-      range.oninput = () => {
-        this.updatingControl = true;
-        try {
-          patch({ [key]: range.valueAsNumber }, !editing);
-          number.value = clip.trail[key];
-          editing = true;
-        } finally {
-          this.updatingControl = false;
+    this.bindAttachmentSliders(section, clip, patch);
+  }
+
+  renderEmitter(clip) {
+    const section = this.container.querySelector('.ci-emitter-controls');
+    const cfg = clip.emitter;
+    const patch = (emitter, undo = true) => this.store.updateClip(clip.id, { emitter }, undo);
+    const slider = this.attachmentSlider(cfg);
+    const kinds = { glow: '柔光', spark: '拉伸火星', shard: '3D 碎晶', smoke: '卡通烟团' };
+    const select = (key, label, values) => `
+      <label>${label}
+        <select data-emitter-field="${key}">
+          ${Object.entries(values).map(([id, name]) =>
+            `<option value="${id}" ${cfg[key] === id ? 'selected' : ''}>${name}</option>`).join('')}
+        </select>
+      </label>`;
+    const number = (key, label, step, min, max, value = cfg[key]) => `
+      <label>${label}
+        <input type="number" data-emitter-field="${key}" step="${step}" value="${value}"
+          ${min == null ? '' : `min="${min}"`} ${max == null ? '' : `max="${max}"`} />
+      </label>`;
+    section.innerHTML = `
+      <div class="motion-heading">✨ 粒子形态</div>
+      <div class="ci-particle-kinds">
+        ${Object.entries(kinds).map(([id, label]) => `
+          <button class="btn-ghost" data-render-kind="${id}" aria-pressed="${cfg.renderKind === id}">
+            <span></span>${label}<small>${id}</small>
+          </button>`).join('')}
+      </div>
+      <div class="ci-emitter-grid">
+        ${select('space', '模拟空间', { world: 'World 世界空间', local: 'Local 局部空间' })}
+        ${select('shape', '发射器形状', { point: '点', ring: '圆环', sphere: '球面', cone: '锥形' })}
+      </div>
+      <span class="ci-emitter-hint">${cfg.space === 'world'
+        ? '粒子离开发射点后独立漂移，停止发射后逐渐消散。'
+        : '粒子随挂载点一起移动和旋转，在局部空间内漂移。'}</span>
+      ${cfg.shape === 'point' ? '' : slider('shapeRadius', '半径 (m)', 0, 5, 0.01)}
+      ${slider('rate', '发射速率 (/s)', 0, 400, 1)}
+      ${slider('lifetime', '寿命 (s)', 0.08, 4, 0.01)}
+      <div class="ci-emitter-grid">
+        ${number('burst', '初始爆发', 1, 0, 200)}
+        ${number('maxParticles', '单实例粒子上限', 1, 16, 512)}
+        ${number('speedMin', '最小速度 (m/s)', 0.05, 0, 20, cfg.speedRange[0])}
+        ${number('speedMax', '最大速度 (m/s)', 0.05, 0, 20, cfg.speedRange[1])}
+        ${number('gravityY', '重力 Y (m/s²)', 0.1, null, null, cfg.gravity[1])}
+        ${number('seed', '随机种子', 1)}
+      </div>
+      ${slider('spreadDeg', '扩散角 (°)', 0, 180, 1)}
+      ${slider('drag', '阻力', 0, 10, 0.05)}
+      ${slider('curlAmp', 'Curl 卷曲强度', 0, 5, 0.05)}
+      ${slider('curlFreq', 'Curl 空间频率', 0.1, 8, 0.1)}
+      <div class="ci-emitter-grid">
+        ${number('sizeStart', '起始尺寸 (m)', 0.01, 0, null, cfg.sizeCurve[0][1])}
+        ${number('sizeEnd', '末端尺寸 (m)', 0.01, 0, null, cfg.sizeCurve.at(-1)[1])}
+        <label>起始颜色<input type="color" data-emitter-field="colorStart" value="${cfg.colorStart}" /></label>
+        <label>末端颜色<input type="color" data-emitter-field="colorEnd" value="${cfg.colorEnd}" /></label>
+      </div>`;
+    this.bindAttachmentSliders(section, clip, patch);
+    for (const button of section.querySelectorAll('[data-render-kind]')) {
+      button.onclick = () => patch({ renderKind: button.dataset.renderKind });
+    }
+    for (const input of section.querySelectorAll('[data-emitter-field]')) {
+      const key = input.dataset.emitterField;
+      input.onchange = () => {
+        if (input.type !== 'number') return patch({ [key]: input.value });
+        const v = input.valueAsNumber;
+        if (!Number.isFinite(v)) return this.render();
+        const { gravity, speedRange, sizeCurve } = clip.emitter;
+        if (key === 'gravityY') return patch({ gravity: [gravity[0], v, gravity[2]] });
+        if (key === 'speedMin') return patch({ speedRange: [v, speedRange[1]] });
+        if (key === 'speedMax') return patch({ speedRange: [speedRange[0], v] });
+        if (key === 'sizeStart' || key === 'sizeEnd') {
+          const end = key === 'sizeStart' ? 0 : 1;
+          return patch({ sizeCurve: sizeCurve.map(([t, size]) => [t, t === end ? v : size]) });
         }
+        patch({ [key]: v });
       };
-      range.onchange = () => { editing = false; };
-      number.onchange = () => Number.isFinite(number.valueAsNumber)
-        ? patch({ [key]: number.valueAsNumber }) : this.render();
     }
   }
 
@@ -273,6 +388,7 @@ export class ClipInspector {
     this.lastId = clip?.id;
     this.container.classList.toggle('ci-pivot', clip?.kind === 'pivot');
     this.container.classList.toggle('ci-trail', clip?.kind === 'trail');
+    this.container.classList.toggle('ci-emitter', clip?.kind === 'emitter');
     if (!clip) {
       this.container.innerHTML = `
         <div class="ci-empty">
@@ -295,6 +411,7 @@ export class ClipInspector {
     const [ox, oy, oz] = clip.offset || [0, 0, 0];
     const [rx, ry, rz] = clip.rotation || [0, 0, 0];
     const [sx, sy, sz] = clip.scale || [1, 1, 1];
+    const contractUi = this._buildContractHtml(clip);
 
     this.container.innerHTML = `
       <div class="ci-head">
@@ -309,9 +426,11 @@ export class ClipInspector {
           <button id="ciDelBtn" class="btn-ghost ci-del" title="删除片段">删除</button>
         </div>
       </div>
+      <div class="ci-contract-bar" title="${escapeHtml(contractUi.title)}">${contractUi.html}</div>
 
       <div class="ci-error" role="alert"></div>
       ${clip.kind === 'trail' ? '<section class="ci-trail-controls"></section>' : ''}
+      ${clip.kind === 'emitter' ? '<section class="ci-emitter-controls"></section>' : ''}
       <section class="ci-motion"></section>
       <section class="ci-phase"></section>
       <section class="ci-palette"></section>
@@ -321,7 +440,7 @@ export class ClipInspector {
           <input id="ciStart" type="number" min="0" max="20" step="0.05" value="${startSec}" />
         </label>
         <label>
-          <span>${clip.kind === 'trail' ? '停止发射' : '结束'} (s)</span>
+          <span>${clip.kind === 'trail' || clip.kind === 'emitter' ? '停止发射' : '结束'} (s)</span>
           <input id="ciEnd" type="number" min="0.05" max="25" step="0.05" value="${endSec}" />
         </label>
         <label>
@@ -436,9 +555,10 @@ export class ClipInspector {
     }
 
     if (clip.kind === 'trail') this.renderTrail(clip);
+    if (clip.kind === 'emitter') this.renderEmitter(clip);
     this.renderMotion(clip);
     this.renderPhaseLink(clip);
-    if (clip.kind === 'module' || clip.kind === 'trail') this.renderPalette(clip);
+    if (clip.kind !== 'pivot') this.renderPalette(clip);
     const bindVec = (ids, field) => {
       ids.forEach((id, index) => {
         this.container.querySelector(id).onchange = ({ target }) => {

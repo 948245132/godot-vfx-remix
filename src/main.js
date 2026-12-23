@@ -142,7 +142,7 @@ function updateGodotBridgeUi() {
     gsnBadge.textContent = '在线体验模式（无需后端）';
     gsnTitle.textContent = 'Godot 4 实机预览需在本地配置 Godot';
     gsnDesc.textContent =
-      '当前为纯浏览器在线体验版：左侧 Three.js 预览、100+ 特效浏览、粒子拆解重组、右侧编译转译 .gdshader 与「下载 Godot 4 ZIP」均可直接使用。如需实时对比 Godot 4 实机渲染或无头校验，请克隆到本地并配置 Godot 4：';
+      '当前为纯浏览器在线体验版：左侧 Three.js 预览、142 款特效浏览、粒子拆解与 7 槽位原子变体工坊、右侧编译转译 .gdshader 与「下载 Godot 4 ZIP」均可直接使用。如需实时对比 Godot 4 实机渲染或无头校验，请克隆到本地并配置 Godot 4：';
     gsnCmd.textContent = LOCAL_GODOT_SETUP_CMD;
     applyHotEditBtn.textContent = '💾 保存代码修改（ZIP 生效）';
     verifyGodotBtn.title = '在线版无法调用本机 Godot 进程，点击查看本地配置方式';
@@ -546,9 +546,33 @@ canvasHost.addEventListener('drop', (e) => {
 });
 
 // --- Modular Composer UI & Sync ---
-function setPlayerStatus(message) {
+let playerStatusOwner = 'notice';
+let playerStatusTimer = null;
+function setPlayerStatus(message, owner = 'notice', autoClearMs = 0) {
+  clearTimeout(playerStatusTimer);
+  playerStatusTimer = null;
+  playerStatusOwner = owner;
   playerStatus.textContent = message;
   playerStatus.classList.toggle('hidden', !message);
+  if (message && autoClearMs > 0) {
+    playerStatusTimer = setTimeout(() => {
+      if (playerStatusOwner === owner) setPlayerStatus('', owner);
+    }, autoClearMs);
+  }
+}
+
+function canonicalizeCompositionTick() {
+  const totalTicks = Math.max(120, compositionStore.state.durationTicks || 720);
+  const rawTick = secToTicks(elapsed);
+  const once = (compositionStore.state.loopMode || 'loop') === 'once';
+  let tick = rawTick;
+  if (once) {
+    tick = Math.min(rawTick, totalTicks);
+  } else if (rawTick >= totalTicks) {
+    tick = rawTick % totalTicks;
+  }
+  elapsed = ticksToSec(tick);
+  return tick;
 }
 
 async function playComposition(tick = 0) {
@@ -591,6 +615,15 @@ function addTrailTrack() {
   }
 }
 
+function addEmitterTrack() {
+  try {
+    compositionStore.addEmitter();
+    timelineView.revealSelection();
+  } catch (error) {
+    setPlayerStatus(error.message);
+  }
+}
+
 function getRuntimeModules(effectId, source) {
   const key = optionsKey([effectId, source]);
   if (!runtimeModules.has(key)) {
@@ -615,7 +648,10 @@ async function loadClipAsset(clip) {
     });
   }
   const entry = moduleIndexMap.get(clip.moduleId);
-  if (!entry) throw new Error(`找不到模块资产 ${clip.moduleId}`);
+  if (!entry) {
+    assetCache.markFailed(clip.moduleId);
+    throw new Error(`找不到模块资产 ${clip.moduleId}`);
+  }
   return assetCache.load(entry);
 }
 
@@ -672,7 +708,10 @@ const moduleLibraryView = new ModuleLibraryView(moduleLibraryHost, {
   },
 });
 
-const clipInspector = new ClipInspector(clipInspectorHost, compositionStore);
+const clipInspector = new ClipInspector(clipInspectorHost, compositionStore, {
+  getLoadedAsset: (moduleId) => assetCache.getResolved(moduleId),
+  getLoadState: (moduleId) => assetCache.getLoadState(moduleId),
+});
 
 const timelineView = new TimelineView(composerTimelineEl, compositionStore, {
   onSeekTick: (tick) => {
@@ -680,7 +719,7 @@ const timelineView = new TimelineView(composerTimelineEl, compositionStore, {
     playPauseBtn.textContent = '播放';
     elapsed = ticksToSec(tick);
     if (documentMode === 'composition') {
-      evaluateCompositionAtTick(tick);
+      evaluateCompositionAtTick(canonicalizeCompositionTick());
     }
     timelineSlider.value = String(Math.min(previewDuration, elapsed));
     timeLabel.textContent = `${elapsed.toFixed(2)}s / ${previewDuration.toFixed(2)}s`;
@@ -692,6 +731,10 @@ const timelineView = new TimelineView(composerTimelineEl, compositionStore, {
   },
   onAddPivot: addOrbitPivot,
   onAddTrail: addTrailTrack,
+  onAddEmitter: addEmitterTrack,
+  onMutate: (res) => {
+    if (res?.summaryZh) setPlayerStatus(res.summaryZh, 'mutate', 4500);
+  },
   onSave: () => skillLibrary.save(),
   onSaveAs: () => skillLibrary.openDialog(),
   onRename: () => skillLibrary.openDialog(compositionStore.savedId),
@@ -722,6 +765,7 @@ const gizmos = new ViewportGizmos({
   scene, camera, controls, canvasHost, canvas: renderer.domElement, playback, store: compositionStore,
   onAddPivot: addOrbitPivot,
   onAddTrail: addTrailTrack,
+  onAddEmitter: addEmitterTrack,
   onPreview: () => {
     clipInspector.previewTransform();
     evaluateCompositionAtTick(secToTicks(elapsed));
@@ -747,11 +791,19 @@ async function syncCompositionPlayers(startInRange = false) {
   const version = ++playerSyncVersion;
   const { clips } = compositionStore.state;
   const pending = playback.sync(clips);
-  if (pending.length) setPlayerStatus('正在加载模块…');
-  const failures = (await Promise.all(pending)).filter(Boolean);
+  const hadPending = pending.length > 0;
+  if (hadPending) setPlayerStatus('正在加载模块…', 'loading');
+  const failures = hadPending ? (await Promise.all(pending)).filter(Boolean) : [];
   if (version !== playerSyncVersion || documentMode !== 'composition') return;
-  setPlayerStatus(failures.length ? `加载失败 · ${[...new Set(failures)].join('、')}` : '');
-  // Keep deliberate scrubbing into gaps intact. Only move the playhead on entry or mount.
+  if (failures.length) {
+    setPlayerStatus(`加载失败 · ${[...new Set(failures)].join('、')}`, 'loading');
+  } else if (playerStatusOwner === 'loading') {
+    setPlayerStatus('', 'loading');
+  }
+  // Only refresh the contract badge in place when async assets actually resolved — never destroy active sliders (B4).
+  if (hadPending) clipInspector.refreshContract();
+  // Keep deliberate scrubbing into gaps intact, but canonicalize playhead if duration shrank (B7).
+  canonicalizeCompositionTick();
   if (startInRange) {
     const muted = compositionStore.mutedTrackSet;
     const solo = compositionStore.soloTrackId;
@@ -770,7 +822,8 @@ async function syncCompositionPlayers(startInRange = false) {
     godotHud.textContent = '时间轴为空';
     godotCtx.clearRect(0, 0, godotScreen.width, godotScreen.height);
   }
-  evaluateCompositionAtTick(secToTicks(elapsed));
+  const canonicalTick = canonicalizeCompositionTick();
+  evaluateCompositionAtTick(canonicalTick);
   timelineSlider.value = String(elapsed);
   timeLabel.textContent = `${elapsed.toFixed(2)}s / ${previewDuration.toFixed(2)}s`;
 }
@@ -857,9 +910,15 @@ async function fetchOneGodotFrame() {
   godotDirty = false;
 
   const dur = lastCompiled?.duration || previewDuration || 2.5;
-  const once = documentMode === 'composition' && compositionStore.state.loopMode === 'once';
-  const gTime = once ? Math.min(elapsed, dur) : dur > 0.01 ? elapsed % dur : 0;
-  const gTick = secToTicks(gTime);
+  let gTick;
+  let gTime;
+  if (documentMode === 'composition') {
+    gTick = canonicalizeCompositionTick();
+    gTime = ticksToSec(gTick);
+  } else {
+    gTime = dur > 0.01 ? elapsed % dur : 0;
+    gTick = secToTicks(gTime);
+  }
   const { w, h } = getGodotRenderSize(inspecting);
   const codec = inspecting ? 'webp_lossless' : 'jpeg93';
   const reqFrameId = ++godotFrameSeq;
@@ -1465,13 +1524,20 @@ compileUndoBtn.onclick = compileHistoryUndo;
 compileRedoBtn.onclick = compileHistoryRedo;
 updateHistoryButtons();
 
+let undoFocusScope = 'composition';
+compilerPane.addEventListener('pointerdown', () => { undoFocusScope = 'compiler'; }, true);
+for (const el of [composerTimelineEl, clipInspectorHost, moduleLibraryPane, canvasHost]) {
+  el.addEventListener('pointerdown', () => { undoFocusScope = 'composition'; }, true);
+}
+
 window.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey)
       || event.key.toLowerCase() !== 'z' || event.target.isContentEditable
       || event.target.closest?.('input, textarea, select, dialog')) return;
   event.preventDefault();
   if (gizmos.dragging) return;
-  if (viewMode === 'three' && documentMode === 'composition') {
+  const inCompiler = undoFocusScope === 'compiler' && !compilerPane.classList.contains('hidden');
+  if (documentMode === 'composition' && !inCompiler) {
     if (event.shiftKey) compositionStore.redo();
     else compositionStore.undo();
   } else if (event.shiftKey) compileHistoryRedo();
@@ -1680,6 +1746,7 @@ function renderDiagnosticsTab() {
       const md = n.meshData;
       const flags = [];
       if (n.kind === 'trail') flags.push(`世界空间拖尾 · ${n.baked.sampleFps} FPS`);
+      if (n.sourceKind === 'emitter') flags.push(`${n.worldSpace ? '世界' : '局部'}空间粒子 · ${n.baked.sampleFps} FPS`);
       if (n.transformTrack) flags.push('TransformAnim');
       if (n.animatedUniformTracks?.length) flags.push(`${n.animatedUniformTracks.length} UniformTracks`);
       if (md?.dynamicPosFrames) flags.push('DynamicVertices');
@@ -1867,7 +1934,9 @@ timelineSlider.addEventListener('input', () => {
   playPauseBtn.textContent = '播放';
   elapsed = parseFloat(timelineSlider.value) || 0;
   if (documentMode === 'composition') {
-    evaluateCompositionAtTick(secToTicks(elapsed));
+    const tick = canonicalizeCompositionTick();
+    evaluateCompositionAtTick(tick);
+    timelineSlider.value = String(elapsed);
   } else if (activeFx?.seek) {
     activeFx.seek(elapsed);
   }

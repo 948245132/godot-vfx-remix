@@ -1,8 +1,7 @@
-import { AdditiveBlending, Color, DoubleSide, NormalBlending, ShaderMaterial, Vector2 } from 'three';
+import { AdditiveBlending, DoubleSide, NormalBlending, ShaderMaterial, Vector2 } from 'three';
 import { buildGodotPaletteLines, GODOT_APPEARANCE_UNIFORMS } from '../compiler/glslToGdshader.js';
-import { wrapFragmentWithAppearance } from '../modules/shaderAppearance.js';
+import { createAppearanceUniforms, updateAppearanceUniforms, wrapFragmentWithAppearance } from '../modules/shaderAppearance.js';
 import { normalizeTrail } from './motionEvaluator.js';
-import { normalizePalette } from './palettePresets.js';
 
 // The surface and camera expansion functions are valid in both shader languages.
 // Animation is driven exclusively by the composition clock, including during fade.
@@ -117,9 +116,7 @@ export function createTrailMaterial(trail) {
     blending: additive(preset) ? AdditiveBlending : NormalBlending,
     uniforms: {
       uTime: { value: 0 }, uTrailWidth: { value: new Vector2(widthStart, widthEnd) },
-      uVfxTint: { value: new Color() }, uVfxOpacity: { value: 1 }, uVfxEmission: { value: 1 },
-      uVfxPalEnabled: { value: 0 }, uVfxPalStrength: { value: 1 }, uVfxPalExposure: { value: 1 },
-      uVfxPalEdge: { value: new Color() }, uVfxPalMid: { value: new Color() }, uVfxPalCore: { value: new Color() },
+      ...createAppearanceUniforms(),
     },
     vertexShader: `
 varying vec2 vTrailUV;
@@ -141,18 +138,9 @@ void main() {
 
 export function updateTrailMaterial(material, clip, seconds, config = normalizeTrail(clip.trail)) {
   const u = material.uniforms;
-  const pal = normalizePalette(clip.palette);
   u.uTime.value = seconds;
   u.uTrailWidth.value.set(config.widthStart, config.widthEnd);
-  u.uVfxTint.value.set(clip.tint ?? '#ffffff');
-  u.uVfxOpacity.value = clip.opacity ?? 1;
-  u.uVfxEmission.value = clip.emission ?? 1;
-  u.uVfxPalEnabled.value = pal.enabled ? 1 : 0;
-  u.uVfxPalStrength.value = pal.strength;
-  u.uVfxPalExposure.value = pal.exposure;
-  u.uVfxPalEdge.value.set(pal.edge);
-  u.uVfxPalMid.value.set(pal.mid);
-  u.uVfxPalCore.value.set(pal.core);
+  updateAppearanceUniforms(u, clip);
 }
 
 export function buildTrailGodotShader(trail) {

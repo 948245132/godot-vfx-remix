@@ -1,7 +1,7 @@
 // Run with Node 22+ and Godot 4.8 (set GODOT_BIN if installed elsewhere).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -9,7 +9,9 @@ import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { compositionsApi } from '../vite.config.js';
 import { CompositionStore } from '../src/composer/compositionStore.js';
 import { compositionItem, optionsKey } from '../src/composer/compositionRecipe.js';
-import { buildExportPlan, buildInstancePlan, evaluateLocalMotionTransform, evaluateOrbitSlotTangentWorld, normalizeTrail, TRAIL_PRESETS } from '../src/composer/motionEvaluator.js';
+import { buildExportPlan, buildInstancePlan, evaluateLocalMotionTransform, evaluateOrbitSlotTangentWorld, instanceChain, normalizeEmitter, normalizeTrail, TRAIL_PRESETS } from '../src/composer/motionEvaluator.js';
+import { ATOM_SLOTS, classifyClipToAtomSlot, summarizeAtomSlots, inspectMaterialContract, checkMaterialCompatibility, mutateComposition } from '../src/composer/atomWorkshop.js';
+import { createParticleSimulator, simulateEmitter } from '../src/composer/particleSimulator.js';
 import { resolveClipTimings, secToTicks } from '../src/composer/timelineEvaluator.js';
 import { buildTrailGeometry, createTrailSampler, simulateTrail, trailChain } from '../src/composer/trailSimulator.js';
 import { InstancePlayback } from '../src/composer/instancePlayback.js';
@@ -57,7 +59,7 @@ async function testVariants() {
   console.log('Variant API, validation, nested options and cross-schema safeguards passed.');
 }
 
-const times = [0, 1, 7, 13, 19, 120, 300, 649, 650, 681, 719, 720, 726, 727, 959, 960, 985, 1036, 1037, 121, 0, 120];
+const times = [0, 1, 7, 13, 17, 19, 21, 25, 120, 300, 649, 650, 681, 719, 720, 726, 727, 959, 960, 985, 1036, 1037, 1115, 1116, 121, 0, 120];
 const probe = `extends SceneTree
 
 func _init() -> void:
@@ -79,6 +81,16 @@ func _ribbon(p: MeshInstance3D) -> Array:
 			result.append(Marshalls.raw_to_base64(arrays[index].to_byte_array()))
 	return result
 
+func _particles(st: Dictionary) -> Array:
+	var p: MultiMeshInstance3D = st["node"]
+	var mm: MultiMesh = p.multimesh
+	var count: int = mm.visible_instance_count
+	# The headless dummy renderer does not retain instance data. Capture the
+	# packed float32 buffer passed directly to the real MultiMesh setter.
+	var buffer: PackedFloat32Array = st["buffer"]
+	var encoded: String = "" if count == 0 else Marshalls.raw_to_base64(buffer.slice(0, count * 16).to_byte_array())
+	return [p.is_visible_in_tree(), p.get_parent() == root.get_child(0), _pack(p.transform), count, encoded]
+
 func _run() -> void:
 	var id: String = OS.get_cmdline_user_args()[0]
 	var scene: PackedScene = load("res://compiled/" + id + "/" + id + ".tscn")
@@ -95,6 +107,8 @@ func _run() -> void:
 				var p: Node3D = st["node"]
 				if c["kind"] == "trail":
 					payloads.append(_ribbon(p as MeshInstance3D))
+				elif c["kind"] == "emitter":
+					payloads.append(_particles(st))
 				else:
 					payloads.append([p.visible, _pack(p.transform)])
 			result[c["path"]] = [anchor.is_visible_in_tree(), _pack(anchor.global_transform), payloads]
@@ -106,7 +120,7 @@ function runGodot(script, id) {
   const result = spawnSync(godot, ['--headless', '--log-file', join(tmp, 'run.log'), '--path', tmp,
     '-s', 'res://' + script, '--', id], { encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error) throw result.error;
-  const log = result.stdout + result.stderr;
+  const log = result.stdout.split('\n').filter((s) => !s.startsWith('PROBE ')).join('\n') + result.stderr;
   assert.equal(result.status, 0, log);
   assert.match(log, /Godot Engine v4\.8\./);
   assert.doesNotMatch(log, /ERROR:|Parse Error|_FAIL|SCRIPT ERROR|SHADER ERROR/i);
@@ -160,22 +174,42 @@ function checkRibbon(mesh, payload, label) {
   }
 }
 
+function checkParticles(mesh, payload, label) {
+  const [visible, atRoot, matrix, count, encoded] = payload;
+  assert.equal(atRoot, mesh.parent.name === 'World-space emitters', label);
+  closeMatrix(mesh.matrix, matrix, label);
+  assert.equal(visible, mesh.visible, label);
+  assert.equal(count, mesh.count, label);
+  const data = new Float32Array(count * 16);
+  for (let i = 0; i < count; i++) {
+    const m = mesh.instanceMatrix.array, rgb = mesh.instanceColor.array;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) data[16 * i + 4 * r + c] = m[16 * i + 4 * c + r];
+      data[16 * i + 12 + r] = rgb[3 * i + r];
+    }
+    data[16 * i + 15] = mesh.geometry.attributes.aInstAlpha.getX(i);
+  }
+  assert.deepEqual(Buffer.from(encoded, 'base64'), Buffer.from(data.buffer), label);
+}
+
 async function parity(recipe, assets) {
   const { frames, compiled, verified } = await buildAndProbe(recipe, assets);
-  assert.match(verified, /shaders=3 shader_errors=0 meshes=6 multimeshes=6/);
+  assert.match(verified, /shaders=3 shader_errors=0 meshes=6 multimeshes=3/);
   const playback = new InstancePlayback(new Group(), async (clip) => assets.get(clip.moduleId));
   await Promise.all(playback.sync(recipe.clips));
-  assert.equal(playback.plan.length, 15);
-  assert.equal(new Set([...playback.instances.values()].flatMap((v) => v.player?.nodeStates.map((n) => n.mat) || [])).size, 9);
+  assert.equal(playback.plan.length, 12);
+  assert.equal(new Set([...playback.instances.values()].flatMap((v) => v.player?.nodeStates.map((n) => n.mat) || [])).size, 3);
+  assert.equal(new Set(playback.emitterGroup.children.map((m) => m.material)).size, 3);
   for (const [index, tick] of times.entries()) {
     playback.evaluate(tick, new Set(), null);
     const frame = frames[index];
-    assert.equal(Object.keys(frame).length, 15);
-    for (const [path, { anchor, player, trailMesh }] of playback.instances) {
+    assert.equal(Object.keys(frame).length, 12);
+    for (const [path, { anchor, player, trailMesh, emitterMesh }] of playback.instances) {
       const [visible, world, payloads] = frame[path];
       assert.equal(visible, anchor.visible, path);
       closeMatrix(anchor.matrixWorld, world, path + '@' + tick);
       if (trailMesh) checkRibbon(trailMesh, payloads[0], path + '@' + tick);
+      if (emitterMesh) checkParticles(emitterMesh, payloads[0], path + '@' + tick);
       if (!visible || !player) continue;
       player.nodeStates.forEach(({ obj }, i) => {
         assert.equal(payloads[i][0], obj.visible);
@@ -184,7 +218,8 @@ async function parity(recipe, assets) {
     }
   }
   playback.evaluate(120, new Set(), recipe.clips.find((c) => c.role === 'spark').trackId);
-  assert.equal([...playback.instances.values()].filter((v) => v.player?.root.visible).length, 6);
+  assert(![...playback.instances.values()].some((v) => v.player?.root.visible));
+  assert.equal(playback.emitterGroup.children.filter((m) => m.visible).length, 3);
   assert(!playback.trailGroup.children.some((mesh) => mesh.visible));
   playback.sync([]);
   assert.equal(playback.group.children.length, 0);
@@ -263,14 +298,22 @@ async function testLockOrigin() {
   store.setMeta({ id: 'lock_test' });
   const clip = store.addClip(entry);
   store.updateClip(clip.id, { lockOrigin: true, loopMode: 'loop', endTick: 960 });
+  const local = store.addEmitter({ emitter: { space: 'local', rate: 60, lifetime: 0.65 } });
   const { frames } = await buildAndProbe(store.state, new Map([[entry.id, asset]]));
   const playback = new InstancePlayback(new Group(), async () => asset);
   await Promise.all(playback.sync(store.state.clips));
   const { player } = playback.instances.get(clip.id + ':0');
+  const localPath = clip.id + ':0/' + local.id + ':0';
   times.forEach((tick, index) => {
-    if (tick >= 960) return;
     playback.evaluate(tick);
     const payload = frames[index][clip.id + ':0'][2];
+    const { emitterMesh } = playback.instances.get(localPath);
+    checkParticles(emitterMesh, frames[index][localPath][2][0], localPath + '@' + tick);
+    if (tick >= 960) {
+      assert(!player.root.visible && payload.every(([visible]) => !visible), 'local fade cannot restart parent payload');
+      if (tick === 985) assert(emitterMesh.visible);
+      return;
+    }
     const [fixed, ref] = player.nodeStates;
     assert.equal(ref.obj.position.length(), 0);
     const referenceX = ir.nodes[1].initialFrame.pos[0] + (tick % 720) / 240;
@@ -403,7 +446,7 @@ async function testTrailMaterials() {
   const scene = emitted.files.find((file) => file.path === 'trail_materials.tscn').content;
   assert.equal(scene.match(/resource_local_to_scene = true/g).length, 10);
   assert.equal(scene.match(/render_priority = 17/g).length, 10);
-  assert.equal(scene.match(/shader_parameter\/u__vfx_pal_enabled = 1/g).length, 10);
+  assert.equal(scene.match(/shader_parameter\/u__vfx_pal_enabled = 1\.0\b/g).length, 10);
   assert(!emitted.files.find((file) => file.path === 'vfx_driver.gd').content.includes(':='));
   for (const { trail } of trails) {
     const shader = compiled.shaders.find((s) => s.filePath === `shaders/trail_${trail.materialPreset}_${trail.alignMode}.gdshader`);
@@ -457,6 +500,185 @@ async function testTrailMaterials() {
   console.log('All five trail presets in both alignments, exact sub-frame poses, parent expiry and disposal passed.');
 }
 
+function checkFrameBytes(actual, expected, label) {
+  assert.equal(actual.count, expected.count, label);
+  for (const key of ['transforms3x4', 'colorsRgba']) {
+    const bytes = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+    assert.deepEqual(bytes(actual[key]), bytes(expected[key]), label + ' ' + key);
+  }
+}
+
+function testEmitterSimulation() {
+  assert.deepEqual(normalizeEmitter({ space: 'bad', shape: 'bad', shapeRadius: 30, renderKind: 'bad',
+    rate: -1, burst: 500, maxParticles: 777, lifetime: 0, speedRange: [90, -8], spreadDeg: 270,
+    drag: 25, curlFreq: 0, curlAmp: 15, colorEnd: 'invalid', seed: 9.9 }), {
+    ...normalizeEmitter(), shapeRadius: 5, rate: 0, burst: 200, maxParticles: 512, lifetime: 0.08,
+    speedRange: [0, 20], spreadDeg: 180, drag: 10, curlFreq: 0.1, curlAmp: 5, seed: 9,
+  });
+  const store = new CompositionStore();
+  const pivot = store.addPivot({ motion: { mode: 'orbit', radius: 2, orbitSpeed: 180, cloneCount: 2 } });
+  store.updateClip(pivot.id, { endTick: 400 });
+  const emitter = store.addEmitter({ emitter: { rate: 400, burst: 200, maxParticles: 16, lifetime: 0.65 } });
+  assert.equal(emitter.role, 'spark');
+  assert.equal(emitter.roleZh, '发射器');
+  assert.equal(emitter.parentId, pivot.id);
+  assert.equal(store.state.durationTicks, 556);
+  assert.throws(() => store.addEmitter({ parentId: 'missing' }), /父节点/);
+  store.updateClip(emitter.id, { emitter: { seed: -7 } });
+  assert.equal(emitter.emitter.rate, 400);
+  const plan = buildInstancePlan(store.state.clips);
+  const paths = plan.filter(({ clip }) => clip === emitter).map(({ path }) => path);
+  assert.equal(paths.length, 2);
+  const timings = resolveClipTimings(store.state.clips);
+  const create = (path) => createParticleSimulator(instanceChain(plan, path), timings);
+  const sim = create(paths[0]);
+  assert.equal(sim.sample(0).count, 16);
+  assert.equal(sim.sample(2).count, 16);
+  assert.equal(sim.sample(155).count, 16);
+  assert(sim.sample(156).count < 16, 'expired burst frees slots for continuous emission');
+  assert.notDeepEqual(sim.sample(157).transforms3x4, create(paths[1]).sample(157).transforms3x4);
+  store.updateClip(emitter.id, { emitter: {
+    rate: 60, burst: 1, maxParticles: 256, speedRange: [0, 0], drag: 0, gravity: [0, 0, 0], curlAmp: 0,
+    alphaCurve: [[1, 0], [0, 0], [0.5, 1]], sizeCurve: [[0, 0.3], [1, 0.1]],
+  } });
+  const world = create(paths[0]);
+  const pos = (frame, i) => new Vector3(...[3, 7, 11].map((k) => frame.transforms3x4[12 * i + k]));
+  const drift = world.sample(120);
+  assert.equal(drift.count, 31);
+  assert(pos(drift, 0).distanceTo(new Vector3(2, 0, 0)) < 1e-6);
+  assert(pos(drift, 30).distanceTo(new Vector3(0, 0, -2)) < 1e-6);
+  assert.equal(world.sample(78).colorsRgba[3], 1, 'exact alpha curve peak between 30 Hz keys');
+  assert.equal(world.sample(39).colorsRgba[3], 0.5);
+  const countAtStop = world.sample(400).count;
+  assert(countAtStop > world.sample(480).count && world.sample(480).count > 0);
+  assert.equal(world.sample(556).count, 0);
+  assert.equal(world.sample(600).count, 0);
+  store.updateClip(emitter.id, { emitter: { space: 'local' } });
+  const local = create(paths[0]).sample(120);
+  assert.equal(local.count, drift.count);
+  const anchor = evaluateLocalMotionTransform(pivot, 0, 0.5);
+  assert(pos(local, 0).applyMatrix4(anchor).distanceTo(pos(drift, 0)) > 2.8);
+  assert(pos(local, 0).equals(pos(local, 30)));
+  store.updateClip(emitter.id, { emitter: { space: 'world', rate: 0, burst: 0 } });
+  assert.equal(create(paths[0]).sample(210).count, 0);
+  store.updateClip(emitter.id, { emitter: { burst: 1, speedRange: [2, 2], spreadDeg: 0 } });
+  const straight = create(paths[0]).sample(60);
+  assert.equal(pos(straight, 0).y, 0.5);
+  assert.equal(straight.transforms3x4[1], 0);
+  assert(straight.transforms3x4[5] > straight.transforms3x4[0]);
+  store.updateClip(pivot.id, { enabled: false });
+  assert.equal(create(paths[0]).sample(60).count, 0);
+  console.log('Emitter normalization, caps, age curves and world/local orbital drift passed.');
+}
+
+async function testEmitterMaterials() {
+  const store = new CompositionStore();
+  store.setMeta({ id: 'emitter_materials' });
+  const parent = store.addPivot({ startTick: 7, motion: { mode: 'orbit', radius: 1.8, orbitSpeed: -173,
+    tilt: [31, 45], faceTangent: true, cloneCount: 2 } });
+  store.updateClip(parent.id, { endTick: 650, markers: { launch: 12 } });
+  const samples = [['glow', 'sphere', 'world'], ['spark', 'point', 'local'],
+    ['shard', 'ring', 'world'], ['smoke', 'cone', 'local']];
+  const clips = samples.map(([renderKind, shape, space]) => {
+    const clip = store.addEmitter({ parentId: parent.id, emitter: {
+      renderKind, shape, space, rate: 78.5, burst: 9, lifetime: 0.32, seed: 123,
+      sizeCurve: [[0, 0], [0.25, 0.22], [1, 0.03]], colorEnd: '#08afff',
+    } });
+    store.updateClip(clip.id, { endTick: 700, offset: [0.2, 0.3, -0.1],
+      phaseRef: { clipId: parent.id, marker: 'launch', offsetTicks: -2 }, palette: { enabled: true, exposure: 1.5 },
+      opacity: 0.75, emission: 1.6, tint: '#ffccee', renderOrder: 15 });
+    return clip;
+  });
+  const { compiled, emitted, frames, verified } = await buildAndProbe(store.state, new Map());
+  assert.match(verified, /shaders=4 shader_errors=0 meshes=0 multimeshes=8/);
+  const scene = emitted.files.find((file) => file.path === 'emitter_materials.tscn').content;
+  assert.equal(scene.match(/resource_local_to_scene = true/g).length, 8);
+  assert.equal(scene.match(/shader_parameter\/u__vfx_pal_enabled = 1\.0\b/g).length, 8);
+  assert.equal(scene.match(/render_priority = 15/g).length, 8);
+  assert(!emitted.files.find((file) => file.path === 'vfx_driver.gd').content.includes(':='));
+  for (const [kind] of samples) {
+    const shader = compiled.shaders.find((s) => s.filePath === 'shaders/emitter_' + kind + '.gdshader');
+    assert(shader.code.includes('COLOR') && shader.code.includes('u__vfx_pal_exposure'));
+  }
+  const nodes = compiled.nodes;
+  assert.equal(new Set(nodes.map((n) => n.meshData.position.offset)).size, 2);
+  for (const n of nodes) {
+    const shard = n.shaderFile.endsWith('shard.gdshader');
+    assert.equal(n.meshData.indices.count, shard ? 24 : 6);
+    assert.equal(n.meshData.vertexCount, shard ? 24 : 4);
+    assert.equal(n.meshData.normal.count, n.meshData.vertexCount * 3);
+    assert.equal(n.baked.startTick, 17);
+    assert.equal(n.baked.endTick, 650);
+    assert.equal(n.baked.sampleFps, 30);
+    assert.equal(n.instancing.counts.count, Math.floor((727 - 17) / 8) + 1);
+  }
+  const playback = new InstancePlayback(new Group(), () => assert.fail('native emitters do not load modules'));
+  playback.sync(store.state.clips);
+  assert.equal(playback.emitterGroup.children.length, 4);
+  const timings = resolveClipTimings(store.state.clips);
+  for (const { clip, path } of playback.plan) {
+    if (clip.kind !== 'emitter') continue;
+    const sim = createParticleSimulator(instanceChain(playback.plan, path), timings);
+    assert.equal(sim.sample(16).count, 0);
+    assert.equal(sim.sample(17).count, clip.emitter.burst);
+    for (let t = 18; t < 301; t += 3) sim.sample(t);
+    const forward = sim.sample(301);
+    assert(forward.count > 0);
+    sim.sample(0);
+    checkFrameBytes(sim.sample(301), forward, path + ' backward seek');
+    checkFrameBytes(simulateEmitter(playback.plan, timings, path, 301), forward, path + ' cold seek');
+    assert(sim.sample(681).count > 0);
+    assert.equal(sim.sample(727).count, 0);
+    const other = playback.plan.find((p) => p.clip === clip && p.path !== path);
+    assert.notDeepEqual(forward.transforms3x4, simulateEmitter(playback.plan, timings, other.path, 301).transforms3x4);
+  }
+  for (const [i, tick] of times.entries()) {
+    playback.evaluate(tick);
+    for (const [path, { anchor, emitterMesh: mesh }] of playback.instances) {
+      const [visible, xf, payloads] = frames[i][path];
+      assert.equal(visible, anchor.visible);
+      closeMatrix(anchor.matrixWorld, xf, path + '@' + tick);
+      if (!mesh) continue;
+      assert(!mesh.material.vertexShader.includes('inverse('));
+      assert(mesh.material.vertexShader.includes('aInstAlpha'));
+      assert(mesh.material.fragmentShader.includes('uVfxPalStrength'));
+      assert.equal(mesh.material.uniforms.uVfxPalExposure.value, 1.5);
+      assert.equal(mesh.material.uniforms.uVfxOpacity.value, 0.75);
+      assert.equal(mesh.material.uniforms.uVfxEmission.value, 1.6);
+      assert.equal(mesh.renderOrder, 15);
+      checkParticles(mesh, payloads[0], path + '@' + tick);
+      if (tick === 681) assert(mesh.visible);
+      if (tick >= 727) assert.equal(mesh.count, 0);
+    }
+  }
+  assert.deepEqual(frames.at(-1), frames[times.indexOf(120)], 'Godot emitter T → 0 → T');
+  const slot = playback.plan.find((s) => s.clip === clips[0]);
+  const instance = playback.instances.get(slot.path);
+  const mesh = instance.emitterMesh;
+  playback.evaluate(120, new Set([parent.trackId]));
+  assert(!mesh.visible);
+  playback.evaluate(120, new Set([clips[0].trackId]));
+  assert(!mesh.visible);
+  playback.evaluate(120, new Set(), clips[0].trackId);
+  assert(mesh.visible && playback.emitterGroup.children.filter((m) => m.visible).length === 2);
+  const initial = instance.simulator.sample(120);
+  parent.offset[0] += 3;
+  playback.evaluate(120);
+  assert.notDeepEqual(instance.simulator.sample(120).transforms3x4, initial.transforms3x4);
+  let disposed = 0;
+  for (const resource of [mesh, mesh.geometry, mesh.material]) resource.addEventListener('dispose', () => disposed++);
+  store.updateClip(clips[0].id, { emitter: { space: 'local', renderKind: 'shard', maxParticles: 31 } });
+  playback.sync(store.state.clips);
+  playback.evaluate(120);
+  assert.equal(disposed, 3);
+  assert.equal(instance.emitterMesh.parent, instance.anchor);
+  assert.equal(instance.emitterMesh.instanceMatrix.count, 31);
+  assert.equal(instance.emitterMesh.material.name, 'emitter_shard');
+  playback.sync([]);
+  assert.equal(playback.group.children.length, 0);
+  console.log('All emitter shaders, 30 FPS frames, exact subframes, clones, scrubbing, visibility and disposal passed.');
+}
+
 async function testRig() {
   const cache = new ModuleAssetCache();
   const source = await runtimeSourceFor(variant.options, 4, false);
@@ -477,7 +699,12 @@ async function testRig() {
   assert(pivot.motion.faceTangent && core.moduleId.includes('projectile_core'));
   assert.equal(core.parentId, pivot.id);
   assert.equal(sparks.parentId, core.id);
-  assert.equal(sparks.motion.cloneCount, 2);
+  assert.equal(sparks.kind, 'emitter');
+  assert.equal(sparks.motion.cloneCount, 1);
+  assert.deepEqual(sparks.emitter, normalizeEmitter({
+    rate: 65, burst: 8, lifetime: 0.65, curlAmp: 0.55, drag: 1.1, gravity: [0, 0.45, 0],
+  }));
+  assert(entries.some((e) => e.role === 'spark'), 'baked sparks remain in the library');
   assert.equal(trail.kind, 'trail');
   assert.equal(trail.parentId, core.id);
   assert.deepEqual(trail.trail, normalizeTrail({
@@ -486,10 +713,10 @@ async function testRig() {
   assert.equal(store.state.durationTicks, 960 + secToTicks(0.65));
   const plan = buildInstancePlan(store.state.clips);
   checkOrbitTrails(plan, store.state.clips);
-  assert.equal(plan.filter((i) => i.clip.id === sparks.id).length, 6);
-  assert.equal(plan[3].path, 'clip_1:0/clip_2:0/clip_3:1');
-  assert.equal(plan[4].path, 'clip_1:0/clip_2:0/clip_4:0');
-  assert.equal(plan[5].path, 'clip_1:1');
+  assert.equal(plan.filter((i) => i.clip.id === sparks.id).length, 3);
+  assert.equal(plan[2].path, 'clip_1:0/clip_2:0/clip_3:0');
+  assert.equal(plan[3].path, 'clip_1:0/clip_2:0/clip_4:0');
+  assert.equal(plan[4].path, 'clip_1:1');
   assert.deepEqual(core.runtimeSource, source);
   const pose = evaluateLocalMotionTransform(pivot, 0, 0.5);
   assert(new Vector3().setFromMatrixPosition(pose).distanceTo(new Vector3(0, 0, -2.2)) < 1e-10);
@@ -517,10 +744,13 @@ async function testRig() {
   for (const clip of single.clips) clip.motion.cloneCount = 1;
   const once = await compileCompositionToGodot(single, assets);
   assert.equal(compiled.shaders.length, 3);
-  // Immutable modules and the first path's trail are linked once. Only the
-  // distinct world poses for the other two paths add bytes.
+  // Only the additional paths' world poses and seeded particle data add bytes.
   assert.deepEqual(compiled.bundleBytes.subarray(0, once.compiled.bundleBytes.length), once.compiled.bundleBytes);
-  assert.equal(compiled.bundleBytes.length - once.compiled.bundleBytes.length, 2 * (960 + 1) * 6 * 4);
+  const particles = compiled.nodes.filter((n) => n.sourceKind === 'emitter');
+  assert.equal(new Set(particles.map((n) => n.instancing.colors.buf.offset)).size, 1);
+  const extra = particles.slice(1).reduce((sum, n) => sum + n.baked.motion.byteLength +
+    n.instancing.transforms.buf.byteLength, 0);
+  assert.equal(compiled.bundleBytes.length - once.compiled.bundleBytes.length, 2 * (960 + 1) * 6 * 4 + extra);
   store.setMeta({ id: 'reverse_tilt' });
   store.updateClip(pivot.id, { rotation: [21, -12, 40], scale: [1.5, 1.1, 0.65], offset: [0.2, 1, -0.2],
     motion: { orbitSpeed: -120, startAngle: 24, tilt: [38, -29], bobAmp: 0.3, bobFreq: 1.3, selfSpin: [9, -25, 12] } });
@@ -537,6 +767,225 @@ async function testRig() {
   console.log('World matrices, visibility, inheritance, scrubbing and deduplication passed. Max error', maxError);
 }
 
+function testAtomWorkshop() {
+  assert.equal(ATOM_SLOTS.length, 7);
+  // 1. 7-Slot classification across all clip kinds & roles
+  assert.equal(classifyClipToAtomSlot({ kind: 'module', role: 'core' }), 'core');
+  assert.equal(classifyClipToAtomSlot({ kind: 'module', role: 'shield' }), 'aura');
+  assert.equal(classifyClipToAtomSlot({ kind: 'trail', role: 'trail' }), 'trail');
+  assert.equal(classifyClipToAtomSlot({ kind: 'emitter', role: 'spark' }), 'particles');
+  assert.equal(classifyClipToAtomSlot({ kind: 'pivot', role: 'pivot' }), 'secondary');
+  assert.equal(classifyClipToAtomSlot({ kind: 'module', role: 'shockwave' }), 'impact');
+  assert.equal(classifyClipToAtomSlot({ kind: 'module', role: 'crack' }), 'decal');
+
+  // 2. Typed Material Compatibility Contract on REAL shipped modules (B1 + B2 + B3)
+  const loadShippedIr = (rel) => ({ ir: JSON.parse(readFileSync(new URL('../public/modules/' + rel, import.meta.url), 'utf8')) });
+  const baseModClip = { id: 'c_mod', kind: 'module', role: 'core' };
+
+  // B1: non-a[A-Z] bespoke attributes (`seed`, `offset/sizeRotation/tint`, `folded/traits`) MUST be rejected!
+  for (const [rel, expectedAttr] of [
+    ['fireball/00_instanced_buffer_mesh_0/module.json', 'seed'],
+    ['aegis-weave/02_tag_shield_____/module.json', 'offset'],
+    ['watercolor-rose/00_mesh_0/module.json', 'folded'],
+  ]) {
+    const asset = loadShippedIr(rel);
+    const info = inspectMaterialContract(baseModClip, asset);
+    assert.equal(info.contract, 'BespokeShader', rel);
+    assert.equal(info.safeBadge, false, rel);
+    assert(info.attrDetails.some((a) => a.name === expectedAttr), `${rel} missing ${expectedAttr}`);
+    const check = checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', asset);
+    assert.equal(check.compatible, false, rel);
+  }
+
+  // B2: Missing UV/Normal (`aegis-weave/01_tag_shield_____`) & Instanced (`flame-magic-bolt/06_L07_OrbitingSoulOrbs`) rejected!
+  const noUvNorm = loadShippedIr('aegis-weave/01_tag_shield_____/module.json');
+  assert.equal(inspectMaterialContract(baseModClip, noUvNorm).contract, 'MinimalGeometry');
+  assert.equal(checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', noUvNorm).compatible, false);
+  const instOnly = loadShippedIr('flame-magic-bolt/06_L07_OrbitingSoulOrbs/module.json');
+  assert.equal(inspectMaterialContract(baseModClip, instOnly).contract, 'InstancedSurface');
+  assert.equal(checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', instOnly).compatible, false);
+
+  // B3: Unloaded, Failed, LiveOnly, and Unknown target contracts MUST NEVER pass!
+  assert.equal(inspectMaterialContract(baseModClip, null).contract, 'Loading');
+  assert.equal(inspectMaterialContract(baseModClip, null).safeBadge, false);
+  assert.equal(checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', null).compatible, false);
+  assert.equal(inspectMaterialContract(baseModClip, null, { loadState: 'failed' }).contract, 'Unavailable');
+  assert.equal(checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', null, { loadState: 'failed' }).compatible, false);
+  const liveClip = { id: 'c_live', kind: 'module', role: 'core', runtimeSource: { live: true } };
+  assert.equal(inspectMaterialContract(liveClip, { ir: { nodes: [] } }).contract, 'LiveOnly');
+  assert.equal(checkMaterialCompatibility(liveClip, 'SurfaceMaterial', { ir: { nodes: [] } }).compatible, false);
+  assert.equal(checkMaterialCompatibility({ kind: 'trail' }, 'DecalMaterial').compatible, false);
+  assert.equal(checkMaterialCompatibility({ kind: 'trail' }, 'UnknownContract').compatible, false);
+
+  const cleanModuleAsset = { ir: { nodes: [{ kind: 'mesh', meshData: { uv: { offset: 0 }, normal: { offset: 0 } }, vertexAttrDefs: {}, instAttrDefs: {} }] } };
+  assert.equal(checkMaterialCompatibility(baseModClip, 'SurfaceMaterial', cleanModuleAsset).compatible, true);
+  assert.equal(checkMaterialCompatibility({ kind: 'trail' }, 'TrailMaterial').compatible, true);
+  assert.equal(checkMaterialCompatibility({ kind: 'trail' }, 'ParticleMaterial').compatible, false);
+  assert.equal(checkMaterialCompatibility({ kind: 'emitter' }, 'ParticleMaterial').compatible, true);
+
+  // 3. Seeded deterministic Mutate + Slot Locks + phaseRef + M1/M2/M4/M5/M6/M7/N1/N2/B6!
+  const store = new CompositionStore();
+  const pivot = store.addPivot({ titleZh: '旋转枢纽', motion: { mode: 'orbit', cloneCount: 3, radius: 2.2, orbitSpeed: 180, faceTangent: true } });
+  const mod = store.addClip({ id: 'fireball.core', titleZh: '火球核心', role: 'core', roleZh: '核心', durationTicks: 720 });
+  store.setParent(mod.id, pivot.id);
+  store.updateClip(mod.id, { orbitBend: { enabled: true, strength: 1.0, axis: 'x' }, tint: '#00ff00', scale: [3.0, 0.3, 2.0] });
+  const trail = store.addTrail({ parentId: mod.id, trail: { materialPreset: 'toon_flame', lifetimeSec: 0.65, widthStart: 0.56, widthEnd: 0.04, alignMode: 'camera' } });
+  const emitter = store.addEmitter({ parentId: mod.id });
+  const impact = store.addClip({ id: 'fireball.burst', titleZh: '爆裂核', role: 'shockwave', roleZh: '冲击波', durationTicks: 240 });
+  store.updateClip(impact.id, { phaseRef: { clipId: mod.id, marker: 'end', offsetTicks: 12 } });
+
+  const counts = summarizeAtomSlots(store.state.clips);
+  assert.equal(counts.core, 1);
+  assert.equal(counts.trail, 1);
+  assert.equal(counts.particles, 1);
+  assert.equal(counts.secondary, 1);
+  assert.equal(counts.impact, 1);
+
+  // M1: Seeds 9, 101, 110 MUST maintain safe angular clearance for both bent core and orbital trails!
+  for (const s of [9, 101, 110, 777]) {
+    const mRes = mutateComposition(store.state.clips, { seed: s, intensity: 0.7 });
+    const mp = mRes.clips.find((c) => c.id === pivot.id);
+    const mc = mRes.clips.find((c) => c.id === mod.id);
+    const mt = mRes.clips.find((c) => c.id === trail.id);
+    const slotDeg = 360 / mp.motion.cloneCount;
+    const trailDeg = Math.abs(mp.motion.orbitSpeed) * mt.trail.lifetimeSec;
+    assert(trailDeg <= slotDeg - 16, `M1 trail overlap at seed ${s}: ${trailDeg} vs ${slotDeg}`);
+    // M4: Stale green tint must be reset to #ffffff!
+    assert.equal(mc.tint, '#ffffff', `M4 stale tint at seed ${s}`);
+    // M5: Authored nonuniform scale ratio 3.0 : 0.3 : 2.0 preserved!
+    const ratioYX = mc.scale[1] / mc.scale[0];
+    assert(Math.abs(ratioYX - 0.1) < 0.03, `M5 scale proportion destroyed at seed ${s}: ${mc.scale}`);
+  }
+
+  // M4: Poison theme using `void` trail MUST enable green palette remap!
+  const poisonRes = mutateComposition(store.state.clips, { seed: 12, intensity: 0.7 });
+  const poisonTrail = poisonRes.clips.find((c) => c.id === trail.id);
+  if (poisonRes.themeZh === '剧毒蚀雾' && poisonTrail.trail.materialPreset === 'void') {
+    assert.equal(poisonTrail.palette.enabled, true, 'M4 Poison void trail must enable green palette');
+  }
+
+  // M6: Intensity must meaningfully vary standalone moving trail mutation!
+  const loneTrailStore = new CompositionStore();
+  loneTrailStore.addTrail({ trail: { materialPreset: 'toon_flame', lifetimeSec: 0.4, widthStart: 0.34, widthEnd: 0 } });
+  const lowI = mutateComposition(loneTrailStore.state.clips, { seed: 42, intensity: 0.15 });
+  const highI = mutateComposition(loneTrailStore.state.clips, { seed: 42, intensity: 1.0 });
+  assert.notDeepEqual(lowI.clips[0].trail, highI.clips[0].trail, 'M6 intensity must scale trail mutations');
+
+  // M7: Seed 98341 must NEVER produce nextSeed === 0!
+  const s98341 = mutateComposition(store.state.clips, { seed: 98341, intensity: 0.7 });
+  assert(s98341.nextSeed >= 1 && s98341.nextSeed <= 999999, `M7 bad nextSeed ${s98341.nextSeed}`);
+
+  // N1: Static single-clone pivot must NOT mutate orbitSpeed!
+  const staticPivotStore = new CompositionStore();
+  const sp = staticPivotStore.addPivot({ motion: { mode: 'static', cloneCount: 1, orbitSpeed: 0 } });
+  const spRes = mutateComposition(staticPivotStore.state.clips, { seed: 101, intensity: 0.7 });
+  assert.equal(spRes.clips.find((c) => c.id === sp.id).motion.orbitSpeed, 0, 'N1 static pivot must keep 0 orbitSpeed');
+
+  // M2 + B6 + N2: Lock, 1-Undo, Solo preservation, repeat-seed no-op, and save-in-flight Undo!
+  const beforeJson = JSON.stringify(store.state.clips);
+  const undoDepthBefore = store.undoStack.length;
+  store.toggleSolo(trail.trackId);
+  assert.equal(store.soloTrackId, trail.trackId);
+
+  const res = store.applyMutation({ seed: 777, lockedSlots: new Set(['trail']), intensity: 0.8 });
+  assert(res.changedCount >= 4);
+  assert.equal(store.undoStack.length, undoDepthBefore + 1);
+  assert.deepEqual(store.state.clips.find((c) => c.id === trail.id).trail, trail.trail, 'locked trail must stay unchanged');
+  assert.deepEqual(store.state.clips.find((c) => c.id === impact.id).phaseRef, { clipId: mod.id, marker: 'end', offsetTicks: 12 });
+
+  // Save mutated state, test repeat identical seed does NOT dirty or destroy redo!
+  const savedSnap = structuredClone(store.state);
+  store.markSaved(savedSnap);
+  assert.equal(store.dirty, false);
+  // Simulate an edit + undo so redoStack has 1 entry, then re-run identical seed -> MUST be no-op!
+  const staticModStore = new CompositionStore();
+  staticModStore.addClip({ id: 'm1', titleZh: 'M1', role: 'core', durationTicks: 240 });
+  staticModStore.applyMutation({ seed: 8, intensity: 0.7 });
+  staticModStore.markSaved(structuredClone(staticModStore.state));
+  staticModStore.updateClip(staticModStore.state.clips[0].id, { opacity: 0.5 });
+  staticModStore.undo();
+  assert.equal(staticModStore.dirty, false);
+  assert.equal(staticModStore.redoStack.length, 1);
+  const repeatNoop = staticModStore.applyMutation({ seed: 8, intensity: 0.7 });
+  assert.equal(repeatNoop.changedCount, 0, 'M2 repeat identical seed must be no-op');
+  assert.equal(staticModStore.dirty, false, 'M2 repeat identical seed must stay clean');
+  assert.equal(staticModStore.redoStack.length, 1, 'M2 repeat identical seed must preserve redo');
+
+  // B6: In-flight save completing after Undo updates baseline cleanly so Undo=dirty, Redo=clean!
+  const b6Store = new CompositionStore();
+  b6Store.addClip({ id: 'm_b6', titleZh: 'B6', role: 'core', durationTicks: 240 });
+  b6Store.markSaved(structuredClone(b6Store.state));
+  b6Store.applyMutation({ seed: 55, intensity: 0.7 });
+  const inFlightSaved = structuredClone(b6Store.state);
+  const savedDocToken = b6Store.docToken;
+  b6Store.undo(); // user undid back to A while save of B was in flight
+  b6Store.markSaved(inFlightSaved, { preserveTitle: true, docToken: savedDocToken }); // save of B completes!
+  assert.equal(b6Store.dirty, true, 'B6 state A must be dirty relative to newly saved B');
+  b6Store.redo(); // redo back to B -> matches saved B -> clean!
+  assert.equal(b6Store.dirty, false, 'B6 redo to saved B must be clean');
+
+  // N2: Solo survives Undo on original store!
+  store.undo();
+  assert.equal(JSON.stringify(store.state.clips), beforeJson);
+  assert.equal(store.soloTrackId, trail.trackId, 'N2 undo must preserve soloTrackId');
+
+  // Round-2 Regression Guards (B6 decomposition docToken, M1 720deg/s 5-clone, M2 idempotent rig repeat, M5 [10,0.1,1], M6 continuous intensity)
+  const decompStore = new CompositionStore();
+  decompStore.addClip({ id: 'old_m', titleZh: 'Old', role: 'core', durationTicks: 240 });
+  const savedOld = { ...structuredClone(decompStore.state), id: 'fireball_orbit', titleZh: '旧技能' };
+  decompStore.markSaved(savedOld);
+  const oldToken = decompStore.docToken;
+  decompStore.loadPresetFromEffectModules('fireball', '新拆解', [{ id: 'new_m', titleZh: 'New', role: 'core', durationTicks: 240 }]);
+  assert.notEqual(decompStore.docToken, oldToken, 'B6 ordinary decomposition must advance docToken');
+  decompStore.markSaved({ ...savedOld, titleZh: '迟到的保存' }, { preserveTitle: true, docToken: oldToken });
+  assert.equal(decompStore.savedId, null, 'B6 late save of old doc must NOT hijack decomposed doc ID');
+  assert.equal(decompStore.state.id, 'fireball_mix');
+
+  // M1: 720 deg/s + 5 clones + seed 9 + intensity 0.15 MUST stay <= 72 deg slot!
+  const fastStore = new CompositionStore();
+  const fp = fastStore.addPivot({ motion: { mode: 'orbit', cloneCount: 5, radius: 4.0, orbitSpeed: 720, faceTangent: true } });
+  const fc = fastStore.addClip({ id: 'fc', titleZh: 'FC', role: 'core', durationTicks: 720 });
+  fastStore.setParent(fc.id, fp.id);
+  fastStore.updateClip(fc.id, { orbitBend: { enabled: true, strength: 1.0, axis: 'x' }, scale: [10, 0.1, 1] });
+  const ft = fastStore.addTrail({ parentId: fc.id, trail: { materialPreset: 'toon_flame', lifetimeSec: 0.65, widthStart: 0.5, widthEnd: 0.04, alignMode: 'camera' } });
+  const m1Res = mutateComposition(fastStore.state.clips, { seed: 9, intensity: 0.15 });
+  const m1P = m1Res.clips.find((c) => c.id === fp.id);
+  const m1T = m1Res.clips.find((c) => c.id === ft.id);
+  const m1C = m1Res.clips.find((c) => c.id === fc.id);
+  assert(Math.abs(m1P.motion.orbitSpeed) * m1T.trail.lifetimeSec <= (360 / m1P.motion.cloneCount) - 16, 'M1 720deg/s 5-clone trail overlap');
+  // M5: [10, 0.1, 1] scale ratio Y/X = 0.01 must stay exact (not distorted to 0.05/1.01)!
+  assert(Math.abs((m1C.scale[1] / m1C.scale[0]) - 0.01) < 0.002, `M5 scale ratio distorted: ${m1C.scale}`);
+
+  // M2: Repeating seed 101 on multi-clip Fireball rig is 100% idempotent (changedCount === 0)!
+  const idemStore = new CompositionStore();
+  const ip = idemStore.addPivot({ motion: { mode: 'orbit', cloneCount: 3, radius: 2.2, orbitSpeed: 180, faceTangent: true } });
+  const ic = idemStore.addClip({ id: 'ic', titleZh: 'IC', role: 'core', durationTicks: 720 });
+  idemStore.setParent(ic.id, ip.id);
+  idemStore.updateClip(ic.id, { orbitBend: { enabled: true, strength: 1.0, axis: 'x' } });
+  idemStore.addTrail({ parentId: ic.id });
+  idemStore.addEmitter({ parentId: ic.id });
+  idemStore.applyMutation({ seed: 101, intensity: 0.7 });
+  idemStore.markSaved(structuredClone(idemStore.state));
+  const repeatRig = idemStore.applyMutation({ seed: 101, intensity: 0.7 });
+  assert.equal(repeatRig.changedCount, 0, 'M2 Fireball rig repeat seed 101 must be 100% idempotent');
+  assert.equal(idemStore.dirty, false);
+
+  // M6: Seed 64 across intensity 0.15..1.0 must have ZERO sign flips in orbitSpeed!
+  const signs = new Set();
+  for (let i = 15; i <= 100; i += 5) {
+    const r = mutateComposition(idemStore.state.clips, { seed: 64, intensity: i / 100 });
+    signs.add(Math.sign(r.clips.find((c) => c.id === ip.id).motion.orbitSpeed));
+  }
+  assert.equal(signs.size, 1, `M6 discontinuous speed sign flip across intensities: ${[...signs]}`);
+
+  // All-locked check
+  const allLocked = new Set(ATOM_SLOTS.map((s) => s.id));
+  const noopRes = store.applyMutation({ seed: 888, lockedSlots: allLocked, intensity: 0.9 });
+  assert.equal(noopRes.changedCount, 0);
+  assert.equal(store.undoStack.length, undoDepthBefore);
+  console.log('Sprint B2 Atom Workshop (B0-B9 + M1-M7 + N1-N2 + Round-2 guards) passed.');
+}
+
 try {
   for (const name of ['project.godot', 'verify_runner.gd']) {
     copyFileSync(new URL('../godot_verify/' + name, import.meta.url), join(tmp, name));
@@ -549,8 +998,11 @@ try {
   await testVariants();
   testStore();
   testTrailStore();
+  testAtomWorkshop();
   await testLockOrigin();
   await testTrailMaterials();
+  testEmitterSimulation();
+  await testEmitterMaterials();
   await testRig();
 } finally {
   rmSync(tmp, { recursive: true, force: true });

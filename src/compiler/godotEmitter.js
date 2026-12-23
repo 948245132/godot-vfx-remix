@@ -6,6 +6,13 @@ function f(n) {
   return Number(n.toFixed(6)).toString();
 }
 
+function ff(n) {
+  if (!Number.isFinite(n)) return '0.0';
+  const clamped = Math.max(-1e12, Math.min(1e12, n));
+  const s = clamped.toFixed(6).replace(/\.?0+$/, '').replace(/^-0$/, '0');
+  return s.includes('.') ? s : `${s}.0`;
+}
+
 function quatToBasis(q) {
   const [x, y, z, w] = q;
   const xx = x * x, yy = y * y, zz = z * z;
@@ -35,7 +42,7 @@ function formatGodotUniformParam(uVal) {
   if (!uVal) return null;
   switch (uVal.kind) {
     case 'float':
-      return f(uVal.v);
+      return ff(uVal.v);
     case 'bool':
       return uVal.v ? 'true' : 'false';
     case 'vec2':
