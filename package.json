@@ -12,11 +12,13 @@
     "dev": "vite --port 5178",
     "build": "vite build",
     "preview": "vite preview --port 5178",
+    "mcp": "node mcp/server.mjs",
     "build:modules": "node scripts/build-modules.mjs",
     "test": "node scripts/test-godot.mjs",
     "test:composer": "node scripts/test-composer.mjs",
     "test:composite": "node scripts/test-composite.mjs",
-    "test:motion": "node scripts/test-motion-parity.mjs"
+    "test:motion": "node scripts/test-motion-parity.mjs",
+    "test:mcp": "node scripts/test-mcp.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",

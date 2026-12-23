@@ -50,9 +50,18 @@ Ask the user whether they want the UI's **"导出到本地目录"** button (or C
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `GODOT_BIN` | macOS: `/Applications/Godot.app/Contents/MacOS/Godot`<br>Linux/Win: `godot` | Path to local Godot 4 executable |
-| `VFX_EXPORT_DIR` | `./exports` | Target folder for `/api/export-local` and CLI `--export` |
+| `VFX_EXPORT_DIR` | `./exports` | Target folder for `/api/export-local`, CLI `--export`, and MCP `export_godot_vfx` |
+| `VFX_RES_PREFIX` | `res://vfx` | Default Godot `res://` prefix used by MCP `export_godot_vfx` |
+| `VFX_SAVED_DIR` | `./saved_compositions` | Shared skill library directory synced between MCP and the Web UI ("我的技能") |
 | `LIVE_GODOT_PORT` | `5179` | Local TCP port used by `godot_verify/live_godot_display.gd` |
 | `VITE_BASE_PATH` | `/` | Subpath prefix for static hosting (e.g. `/godot-vfx-remix/` for GitHub Pages) |
+
+### Step E — Connect the Built-In MCP Server (AI VFX Remix Workflow)
+This repository ships a zero-dependency stdio MCP server at `mcp/server.mjs` (`npm run mcp`):
+- **Tools (10)**: `get_workbench_status`, `search_vfx_library`, `search_atom_modules`, `decompose_effect_to_atoms`, `list_saved_skills`, `get_skill_recipe`, `save_skill_recipe`, `mutate_skill_recipe`, `verify_and_preview_skill` (returns native MCP image blocks from local Godot 4 when available), `export_godot_vfx`.
+- **Resources (4)**: `vfx://status`, `vfx://catalog`, `vfx://atoms`, `vfx://recipe-guide`.
+- **Prompt (1)**: `design-godot-vfx`.
+- Skills saved via `save_skill_recipe` write atomically to `saved_compositions/<id>.json` and appear immediately in the Web Workbench's **"我的技能"** tab for human fine-tuning.
 
 ---
 
@@ -74,6 +83,10 @@ Ask the user whether they want the UI's **"导出到本地目录"** button (or C
   - `particleSimulator.js` & `emitterMaterials.js` — custom world/local particle emitter runtime + Godot export.
   - `trailSimulator.js` & `trailMaterials.js` — procedural world-space ribbon trails.
   - `motionEvaluator.js`, `instancePlayback.js`, `timelineView.js`, `clipInspector.js`, `compositionStore.js`, `skillLibrary.js` (auto-falls back to `localStorage` in static web mode).
+- `mcp/`:
+  - `server.mjs` — Executable stdio MCP server exposing 10 VFX remix tools, 4 resources, and 1 guided prompt.
+  - `engine.mjs` — Pure-Node VFX library search, runtime decomposition, recipe validation, 7-slot mutation, Godot 4 headless verify + studio preview capture, and export.
+  - `protocol.mjs` — Zero-dependency NDJSON MCP JSON-RPC 2.0 transport with stdout guard.
 - `src/main.js`: Main UI controller; detects static web mode (`!import.meta.env.DEV`) vs local bridge via `/api/bridge-info` so static builds (GitHub Pages) never emit failed `/api/*` or `/ws/*` calls.
 
 ---
@@ -88,6 +101,9 @@ VITE_BASE_PATH=/godot-vfx-remix/ npm run build
 
 # 2. Pure Node.js composer unit tests (no Godot required)
 npm run test:composer
+
+# 3. End-to-end MCP stdio server test (10 tools, Godot verify + preview when Godot is installed, export + ZIP)
+npm run test:mcp
 
 # 3. Full Three.js ↔ Godot 4 parity tests (motion, trails, emitters, 7-slot Atom Workshop; requires Godot 4)
 npm run test:motion

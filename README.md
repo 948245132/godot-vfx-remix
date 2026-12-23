@@ -12,7 +12,7 @@
 
 <br />
 
-**[🚀 打开 GitHub Pages 在线工作台](https://948245132.github.io/godot-vfx-remix/)** · **[🎲 混合技能展示](#随机拼接混合技能实机展示--remixed-vfx-showcase)** · **[🔧 原理解析](#工作原理与性能优化--how-it-works)** · **[⚡ 配置向导](#快速开始与配置向导--quick-start)** · **[🤖 AI 协作指南](./AGENTS.md)** · **[🙏 致谢](#致谢--acknowledgements)**
+**[🚀 打开 GitHub Pages 在线工作台](https://948245132.github.io/godot-vfx-remix/)** · **[🎲 混合技能展示](#随机拼接混合技能实机展示--remixed-vfx-showcase)** · **[🤖 内置 MCP 协同制作](#-内置-mcp-服务器让-ai-查库做特效人来微调--mcp-server)** · **[⚡ 配置向导](#快速开始与配置向导--quick-start)** · **[📘 AI 协作指南](./AGENTS.md)** · **[🙏 致谢](#致谢--acknowledgements)**
 
 <br />
 
@@ -61,6 +61,7 @@
 | **🎨 粒子拆解与二次创作** | 支持实时拆解特效与 119 个预置模块自由混搭，提供 3D Gizmo 拖拽、240Hz 多轨道时间轴、7 槽位原子工坊、自定义发射器与世界空间拖尾 |
 | **🖥️ Three.js ↔ Godot 4 实机分屏** | 本地运行通过 **二进制 WebSocket + 零编码无损 RGBA 流** 直连本机 Godot 4 实机渲染（按需 `UPDATE_ONCE` + 动态 `240/30 FPS` + ACES + Bloom + 4x MSAA），支持网页改 `.gdshader` 一键热重载与无头校验 |
 | **📦 零门槛导出** | 浏览器内一键打包下载 Godot 4 `.zip`，或通过环境变量 `VFX_EXPORT_DIR` 一键写入你的 Godot 工程目录 |
+| **🤖 内置 MCP 协同引擎** | 零额外依赖标准 MCP (`stdio`) 服务器，让 AI 检索 142 特效与 119+ 原子模块、生成技能直接写入工作台「我的技能」、实机截图自检并一键导出 Godot 4 |
 
 ---
 
@@ -126,10 +127,42 @@ npm run dev
 | `LIVE_GODOT_PORT` | `5179` | 本地 Godot 实机渲染守护进程的 TCP 端口 |
 | `VITE_BASE_PATH` | `/` | 静态部署子路径前缀（GitHub Pages 自动注入 `/<repo-name>/`） |
 
-### 🤖 给 AI 编程助手的指引（Claude Code / Codex / Antigravity / Cursor）
+### 🤖 内置 MCP 服务器：让 AI 查库做特效，人来微调 / MCP Server
+
+本仓库内置了零额外依赖的标准 **Model Context Protocol (`stdio`) 服务器**（`mcp/server.mjs`），可将整个特效库、7 槽位原子工坊、网页工作台「我的技能」与本机 Godot 4 渲染器直接开放给 **Antigravity / Claude Code / Cursor / Windsurf / Codex** 等 AI 客户端：
+
+- **AI 负责出初稿与变体**：检索 142 款特效和 119+ 原子模块（或实时拆解任意特效）→ 按 7 槽位排好时间轴、公转枢轴、拖尾、自定义发射器与 HDR 调色板 → 调用本机 Godot 4 实机校验并看图自查 → 直接写入 `saved_compositions/`。
+- **人负责精细微调**：打开本地网页工作台（`npm run dev` → `http://localhost:5178`），切到左侧 **「我的技能」** 即可直接点开 AI 制作的技能，拖拽时间轴、调节颜色/尺寸/发射率，满意后一键导出到你的 Godot 4 工程。
+
+**客户端 MCP 配置示例**（替换 `/path/to/godot-vfx-remix` 为你的本地仓库路径）：
+
+```json
+{
+  "mcpServers": {
+    "godot-vfx-remix": {
+      "command": "node",
+      "args": ["/path/to/godot-vfx-remix/mcp/server.mjs"],
+      "env": {
+        "GODOT_BIN": "/Applications/Godot.app/Contents/MacOS/Godot",
+        "VFX_EXPORT_DIR": "/path/to/your-godot-project/vfx",
+        "VFX_RES_PREFIX": "res://vfx"
+      }
+    }
+  }
+}
+```
+
+> 即使本机未安装 Godot 4，MCP 的查库、拆解、组合写入「我的技能」、种子变异和纯 JS 编译导出仍可全部正常使用；配置 `GODOT_BIN` 后额外解锁 `verify_and_preview_skill` 的 **Godot 4 无头校验与实机截图回传**。
+
+**暴露的 10 个核心 MCP 工具**：
+- 检索与拆解：`get_workbench_status`、`search_vfx_library`、`search_atom_modules`、`decompose_effect_to_atoms`
+- 协同读写与变异：`list_saved_skills`、`get_skill_recipe`、`save_skill_recipe`、`mutate_skill_recipe`
+- 实机自检与导出：`verify_and_preview_skill`（支持直接返回 Godot 4 渲染预览图）、`export_godot_vfx`
+
+### 📘 给 AI 编程助手的指引（Claude Code / Codex / Antigravity / Cursor）
 
 本仓库根目录提供了专门给 AI 阅读的 **[AGENTS.md](./AGENTS.md)**：  
-当你把本项目拉取到本地并交给 AI 助手帮你配置环境、接入自己的 Godot 工程或二次开发时，AI 会自动读取 `AGENTS.md` 中的**环境检测流程、Godot 路径提示规则、架构模块说明、测试命令与第三方协议边界**，直接为你完成配置并给出准确提示。
+当你把本项目拉取到本地并交给 AI 助手帮你配置环境、接入 MCP 或二次开发时，AI 会自动读取 `AGENTS.md` 中的**环境检测流程、Godot 路径提示规则、MCP 配置、架构模块说明与第三方协议边界**，直接为你完成配置并给出准确提示。
 
 ---
 
@@ -169,7 +202,8 @@ godot-vfx-remix/
 │   └── ui/                     # 面板拖拽分割组件
 ├── public/modules/             # 119 个预拆解可复用视觉模块与缩略图索引
 ├── godot_verify/               # 本地 Godot 4 实机渲染与无头校验宿主工程
-├── scripts/                    # CLI 批量校验、模块库烘焙与运动一致性测试脚本
+├── mcp/                        # 零依赖标准 MCP (stdio) 服务器（AI 查库、拼装、看图自检与导出）
+├── scripts/                    # CLI 批量校验、模块库烘焙、MCP 端到端测试与运动一致性测试脚本
 ├── saved_compositions/         # 本地保存的自定义二次创作技能配方（默认 gitignored）
 └── vendor/
     ├── 00GameDevs-VFX-Library/ # 内置 100 款基础特效库（MIT License）
@@ -183,6 +217,12 @@ godot-vfx-remix/
 ```bash
 # 生产构建静态站点（支持 VITE_BASE_PATH 子路径）
 npm run build
+
+# 启动内置 MCP (stdio) 服务器（供 AI 客户端接入）
+npm run mcp
+
+# 运行 MCP 端到端测试（覆盖全部 10 个工具、Godot 校验、截图预览与导出）
+npm run test:mcp
 
 # 运行组合编辑器逻辑单元测试（无需 Godot）
 npm run test:composer

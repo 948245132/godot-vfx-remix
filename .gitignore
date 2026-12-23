@@ -4,6 +4,7 @@ dist/
 
 # Local exports & user-saved custom compositions
 exports/
+mcp/.previews/
 saved_compositions/*.json
 saved_compositions/*.tmp
 
