@@ -941,6 +941,47 @@ function testAtomWorkshop() {
   assert.equal(decompStore.savedId, null, 'B6 late save of old doc must NOT hijack decomposed doc ID');
   assert.equal(decompStore.state.id, 'fireball_mix');
 
+  // B6 Round-3 Blocker: Undo restores earlier docToken, then new decompose MUST get a strictly fresh monotonic token!
+  const decompToken = decompStore.docToken;
+  decompStore.undo(); // restores oldToken
+  decompStore.loadPresetFromEffectModules('ice-shard', '霜晶', [{ id: 'ice.m', titleZh: 'Ice', role: 'core', durationTicks: 240 }]);
+  assert(decompStore.docToken > decompToken, 'B6 monotonic _nextDocToken must never reuse undone docToken');
+  decompStore.markSaved({ ...savedOld, id: 'fireball_mix' }, { preserveTitle: true, docToken: decompToken });
+  assert.equal(decompStore.savedId, null, 'B6 late save from undone branch cannot hijack fresh doc');
+
+  // M1 Round-3: Locked 3-second trail + scaled pivot (scale=[2,2,2]) must BOTH satisfy angular slot clearance!
+  const lockedTrailStore = new CompositionStore();
+  const ltp = lockedTrailStore.addPivot({ motion: { mode: 'orbit', cloneCount: 5, radius: 2.2, orbitSpeed: 180, faceTangent: true } });
+  lockedTrailStore.updateClip(ltp.id, { scale: [2, 2, 2] });
+  const ltc = lockedTrailStore.addClip({ id: 'ltc', titleZh: 'Core', role: 'core', durationTicks: 480 });
+  lockedTrailStore.setParent(ltc.id, ltp.id);
+  lockedTrailStore.updateClip(ltc.id, { orbitBend: { enabled: true, strength: 1.0, axis: 'x' } });
+  const ltt = lockedTrailStore.addTrail({ parentId: ltc.id, trail: { lifetimeSec: 3.0 } });
+  const ltRes = mutateComposition(lockedTrailStore.state.clips, { seed: 9, lockedSlots: new Set(['trail']), intensity: 0.7 });
+  const ltP = ltRes.clips.find((c) => c.id === ltp.id);
+  const ltC = ltRes.clips.find((c) => c.id === ltc.id);
+  const ltT = ltRes.clips.find((c) => c.id === ltt.id);
+  assert(Math.abs(ltP.motion.orbitSpeed) * ltT.trail.lifetimeSec <= (360 / ltP.motion.cloneCount) - 17.9, 'M1 locked 3s trail clearance');
+  const scaledCoreSpanDeg = ((4.05 * Math.max(...ltC.scale) * 2) / ltP.motion.radius) * (180 / Math.PI);
+  assert(scaledCoreSpanDeg <= (360 / ltP.motion.cloneCount) * 0.90, `M1 scaled pivot core overlap: ${scaledCoreSpanDeg}deg`);
+
+  // M2 Round-3: Nested [3,4,4,4] budget-clamped rig repeated with seed 5, intensity 1.0 MUST be 100% idempotent!
+  const nestStore = new CompositionStore();
+  const np1 = nestStore.addPivot({ motion: { mode: 'orbit', cloneCount: 3, radius: 2.2, orbitSpeed: 120 } });
+  const np2 = nestStore.addPivot({ motion: { mode: 'orbit', cloneCount: 4, radius: 1.0, orbitSpeed: 90 } });
+  nestStore.setParent(np2.id, np1.id);
+  const np3 = nestStore.addPivot({ motion: { mode: 'orbit', cloneCount: 4, radius: 0.6, orbitSpeed: 60 } });
+  nestStore.setParent(np3.id, np2.id);
+  const np4 = nestStore.addClip({ id: 'np4', titleZh: 'Leaf', role: 'core', durationTicks: 240 });
+  nestStore.setParent(np4.id, np3.id);
+  nestStore.updateClip(np4.id, { motion: { mode: 'orbit', cloneCount: 4, radius: 0.3, orbitSpeed: 45 } });
+  const n1 = nestStore.applyMutation({ seed: 5, intensity: 1.0 });
+  const countAfter1 = buildInstancePlan(nestStore.state.clips).length;
+  assert(n1.changedCount > 0 && countAfter1 <= 256);
+  const n2 = nestStore.applyMutation({ seed: 5, intensity: 1.0 });
+  assert.equal(n2.changedCount, 0, 'M2 nested budget-clamped rig repeat seed must be 100% idempotent');
+  assert.equal(buildInstancePlan(nestStore.state.clips).length, countAfter1);
+
   // M1: 720 deg/s + 5 clones + seed 9 + intensity 0.15 MUST stay <= 72 deg slot!
   const fastStore = new CompositionStore();
   const fp = fastStore.addPivot({ motion: { mode: 'orbit', cloneCount: 5, radius: 4.0, orbitSpeed: 720, faceTangent: true } });

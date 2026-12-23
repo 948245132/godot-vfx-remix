@@ -62,6 +62,7 @@ export class ModuleAssetCache {
 
   markFailed(id) {
     this.assets.delete(id);
+    this.resolved.delete(id);
     this.failed.add(id);
   }
 

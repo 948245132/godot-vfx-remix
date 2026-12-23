@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import path from 'node:path';
 import fs from 'node:fs';
 import net from 'node:net';
+import crypto from 'node:crypto';
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { compositionItem, safeSkillId, slugifySkillId } from './src/composer/compositionRecipe.js';
 
@@ -144,7 +145,9 @@ class LiveGodotDaemon {
     this.proc = null;
     this.socket = null;
     this.starting = null;
-    this.recvBuf = Buffer.alloc(0);
+    this.recvChunks = [];
+    this.recvBytes = 0;
+    this.expectedTotal = -1;
     this.queue = [];
     this.inflight = null;
   }
@@ -214,7 +217,9 @@ class LiveGodotDaemon {
       sock.once('connect', () => {
         clearTimeout(timer);
         this.socket = sock;
-        this.recvBuf = Buffer.alloc(0);
+        this.recvChunks = [];
+        this.recvBytes = 0;
+        this.expectedTotal = -1;
         sock.on('data', (chunk) => this._onData(chunk));
         sock.on('error', (err) => this._resetSocket(err));
         sock.on('close', () => this._resetSocket(new Error('Godot display socket closed')));
@@ -232,7 +237,9 @@ class LiveGodotDaemon {
       this.socket.destroy();
       this.socket = null;
     }
-    this.recvBuf = Buffer.alloc(0);
+    this.recvChunks = [];
+    this.recvBytes = 0;
+    this.expectedTotal = -1;
     if (this.inflight) {
       this.inflight.reject(err);
       this.inflight = null;
@@ -243,12 +250,22 @@ class LiveGodotDaemon {
   }
 
   _onData(chunk) {
-    this.recvBuf = Buffer.concat([this.recvBuf, chunk]);
-    while (this.inflight && this.recvBuf.length >= 4) {
-      const totalLen = this.recvBuf.readUInt32LE(0);
-      if (this.recvBuf.length < 4 + totalLen) break;
-      const body = this.recvBuf.subarray(4, 4 + totalLen);
-      this.recvBuf = this.recvBuf.subarray(4 + totalLen);
+    this.recvChunks.push(chunk);
+    this.recvBytes += chunk.length;
+    while (this.inflight && this.recvBytes >= 4) {
+      if (this.expectedTotal < 0) {
+        const merged = this.recvChunks.length === 1 ? this.recvChunks[0] : Buffer.concat(this.recvChunks, this.recvBytes);
+        this.recvChunks = [merged];
+        this.expectedTotal = merged.readUInt32LE(0);
+      }
+      if (this.recvBytes < 4 + this.expectedTotal) break;
+      const full = this.recvChunks.length === 1 ? this.recvChunks[0] : Buffer.concat(this.recvChunks, this.recvBytes);
+      const frameEnd = 4 + this.expectedTotal;
+      const body = full.subarray(4, frameEnd);
+      const rem = full.subarray(frameEnd);
+      this.recvChunks = rem.length ? [rem] : [];
+      this.recvBytes = rem.length;
+      this.expectedTotal = -1;
       const metaLen = body.readUInt32LE(0);
       const metaJson = body.subarray(4, 4 + metaLen).toString('utf8');
       const imgBytes = body.subarray(4 + metaLen);
@@ -314,10 +331,139 @@ class LiveGodotDaemon {
 const liveGodot = new LiveGodotDaemon();
 process.on('exit', () => liveGodot.shutdown());
 
+function writeWsBinaryParts(socket, parts) {
+  if (socket.destroyed || !socket.writable) return;
+  let totalLen = 0;
+  for (const p of parts) totalLen += p.length;
+  let header;
+  if (totalLen < 126) {
+    header = Buffer.allocUnsafe(2);
+    header[0] = 0x82; // FIN + binary frame
+    header[1] = totalLen;
+  } else if (totalLen <= 65535) {
+    header = Buffer.allocUnsafe(4);
+    header[0] = 0x82;
+    header[1] = 126;
+    header.writeUInt16BE(totalLen, 2);
+  } else {
+    header = Buffer.allocUnsafe(10);
+    header[0] = 0x82;
+    header[1] = 127;
+    header.writeBigUInt64BE(BigInt(totalLen), 2);
+  }
+  socket.cork();
+  socket.write(header);
+  for (const p of parts) socket.write(p);
+  socket.uncork();
+}
+
+function attachGodotLiveWs(server) {
+  server.httpServer?.on('upgrade', (req, socket) => {
+    if (req.url !== '/ws/godot-live') return;
+    const key = req.headers['sec-websocket-key'];
+    if (!key) {
+      socket.destroy();
+      return;
+    }
+    const accept = crypto
+      .createHash('sha1')
+      .update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+      .digest('base64');
+    socket.setNoDelay(true);
+    socket.write(
+      'HTTP/1.1 101 Switching Protocols\r\n' +
+      'Upgrade: websocket\r\n' +
+      'Connection: Upgrade\r\n' +
+      `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
+    );
+
+    let wsBuf = Buffer.alloc(0);
+    let busy = false;
+    let nextPayload = null;
+
+    const drainNext = async () => {
+      if (busy || !nextPayload || socket.destroyed) return;
+      const payload = nextPayload;
+      nextPayload = null;
+      busy = true;
+      try {
+        const { meta, imgBytes } = await liveGodot.renderFrame(payload);
+        if (!socket.destroyed) {
+          const metaBuf = Buffer.from(JSON.stringify(meta), 'utf8');
+          const lenBuf = Buffer.allocUnsafe(4);
+          lenBuf.writeUInt32LE(metaBuf.length, 0);
+          writeWsBinaryParts(socket, [lenBuf, metaBuf, imgBytes]);
+        }
+      } catch (err) {
+        if (!socket.destroyed && err.message !== 'DROPPED_STALE_FRAME') {
+          const errBuf = Buffer.from(JSON.stringify({ error: err.message }), 'utf8');
+          const lenBuf = Buffer.allocUnsafe(4);
+          lenBuf.writeUInt32LE(errBuf.length, 0);
+          writeWsBinaryParts(socket, [lenBuf, errBuf]);
+        }
+      } finally {
+        busy = false;
+        if (nextPayload && !socket.destroyed) drainNext();
+      }
+    };
+
+    socket.on('data', (chunk) => {
+      wsBuf = wsBuf.length ? Buffer.concat([wsBuf, chunk]) : chunk;
+      while (wsBuf.length >= 2) {
+        const opcode = wsBuf[0] & 0x0f;
+        const masked = (wsBuf[1] & 0x80) !== 0;
+        let payloadLen = wsBuf[1] & 0x7f;
+        let offset = 2;
+        if (payloadLen === 126) {
+          if (wsBuf.length < 4) return;
+          payloadLen = wsBuf.readUInt16BE(2);
+          offset = 4;
+        } else if (payloadLen === 127) {
+          if (wsBuf.length < 10) return;
+          payloadLen = Number(wsBuf.readBigUInt64BE(2));
+          offset = 10;
+        }
+        const maskLen = masked ? 4 : 0;
+        if (wsBuf.length < offset + maskLen + payloadLen) return;
+        const mask = masked ? wsBuf.subarray(offset, offset + 4) : null;
+        const data = Buffer.from(wsBuf.subarray(offset + maskLen, offset + maskLen + payloadLen));
+        wsBuf = wsBuf.subarray(offset + maskLen + payloadLen);
+        if (mask) {
+          for (let i = 0; i < data.length; i++) data[i] ^= mask[i & 3];
+        }
+        if (opcode === 0x08) {
+          socket.end(Buffer.from([0x88, 0x00]));
+          return;
+        }
+        if (opcode === 0x09) {
+          const pong = Buffer.allocUnsafe(2 + data.length);
+          pong[0] = 0x8a;
+          pong[1] = data.length;
+          data.copy(pong, 2);
+          socket.write(pong);
+          continue;
+        }
+        if (opcode === 0x01) {
+          try {
+            const parsed = JSON.parse(data.toString('utf8'));
+            // Preserve reload flag if an incoming frame coalesces over a pending reload
+            if (nextPayload?.reload && !parsed.reload) parsed.reload = true;
+            nextPayload = parsed;
+            drainNext();
+          } catch {}
+        }
+      }
+    });
+    socket.on('error', () => { nextPayload = null; });
+    socket.on('close', () => { nextPayload = null; });
+  });
+}
+
 function godotBridgePlugin() {
   return {
     name: 'godot-compiler-bridge',
     configureServer(server) {
+      attachGodotLiveWs(server);
       server.httpServer?.on('close', () => liveGodot.shutdown());
       server.middlewares.use('/api/bridge-info', (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');

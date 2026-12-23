@@ -11,6 +11,7 @@ var _peers: Array[Dictionary] = []
 var _pending_peer: StreamPeerTCP = null
 var _pending_req: Dictionary = {}
 var _skip_draws := 0
+var _last_req_msec := 0
 
 var _sub_vp := SubViewport.new()
 var _scene_root := Node3D.new()
@@ -41,7 +42,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)
 	DisplayServer.window_set_size(Vector2i(1, 1))
 	DisplayServer.window_set_position(Vector2i(8, 44))
-	Engine.max_fps = 60
+	Engine.max_fps = 30
+	_last_req_msec = Time.get_ticks_msec()
 
 	_driver_name = RenderingServer.get_current_rendering_driver_name()
 	_render_method = RenderingServer.get_current_rendering_method()
@@ -56,7 +58,7 @@ func _ready() -> void:
 	_sub_vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	_sub_vp.msaa_3d = Viewport.MSAA_4X
 	_sub_vp.texture_mipmap_bias = 0.0
-	_sub_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_sub_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_sub_vp.transparent_bg = false
 	add_child(_sub_vp)
 	_sub_vp.add_child(_scene_root)
@@ -198,9 +200,14 @@ func _apply_request(req: Dictionary) -> void:
 			_vfx.call("seek_tick", int(req.get("tick", 0)))
 		elif _vfx.has_method("seek"):
 			_vfx.call("seek", float(req.get("time", 0.0)))
+	_sub_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _encode_image(img: Image, codec: String) -> Dictionary:
 	match codec:
+		"raw_rgba":
+			if img.get_format() != Image.FORMAT_RGBA8:
+				img.convert(Image.FORMAT_RGBA8)
+			return {"mime": "application/octet-stream", "codec": "raw_rgba", "bytes": img.get_data()}
 		"webp_lossless":
 			return {"mime": "image/webp", "codec": "webp_lossless", "bytes": img.save_webp_to_buffer(false)}
 		"png":
@@ -212,7 +219,7 @@ func _send_all(peer: StreamPeerTCP, buf: PackedByteArray) -> void:
 	var sent := 0
 	var total := buf.size()
 	while sent < total and peer.get_status() == StreamPeerTCP.STATUS_CONNECTED:
-		var chunk := buf.slice(sent, mini(sent + 32768, total))
+		var chunk: PackedByteArray = buf if (sent == 0 and total <= 524288) else buf.slice(sent, mini(sent + 524288, total))
 		var res := peer.put_partial_data(chunk)
 		var err: int = res[0]
 		var n: int = res[1]
@@ -220,7 +227,7 @@ func _send_all(peer: StreamPeerTCP, buf: PackedByteArray) -> void:
 			break
 		sent += n
 		if n == 0:
-			OS.delay_usec(150)
+			OS.delay_usec(20)
 
 func _on_frame_post_draw() -> void:
 	if _pending_peer == null:
@@ -232,6 +239,7 @@ func _on_frame_post_draw() -> void:
 		return
 	if _skip_draws > 0:
 		_skip_draws -= 1
+		_sub_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		return
 	var img := _sub_vp.get_texture().get_image()
 	var codec := str(_pending_req.get("codec", "jpeg"))
@@ -271,6 +279,11 @@ func _process(_delta: float) -> void:
 	if _pending_peer != null:
 		return
 
+	var now_msec := Time.get_ticks_msec()
+	var target_fps := 240 if (now_msec - _last_req_msec) < 500 else 30
+	if Engine.max_fps != target_fps:
+		Engine.max_fps = target_fps
+
 	var i := 0
 	while i < _peers.size():
 		var item: Dictionary = _peers[i]
@@ -284,16 +297,19 @@ func _process(_delta: float) -> void:
 		if avail > 0:
 			var chunk := peer.get_utf8_string(avail)
 			item["buf"] = str(item["buf"]) + chunk
-			var buf: String = item["buf"]
-			var nl := buf.find("\n")
-			if nl >= 0:
-				var line := buf.substr(0, nl).strip_edges()
-				item["buf"] = buf.substr(nl + 1)
-				var parsed = JSON.parse_string(line)
-				if typeof(parsed) == TYPE_DICTIONARY:
-					_pending_peer = peer
-					_pending_req = parsed
-					_apply_request(parsed)
-					_skip_draws = 1 if bool(parsed.get("reload", false)) else 0
-					return
+		var buf: String = item["buf"]
+		var nl := buf.find("\n")
+		if nl >= 0:
+			var line := buf.substr(0, nl).strip_edges()
+			item["buf"] = buf.substr(nl + 1)
+			var parsed = JSON.parse_string(line)
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_last_req_msec = now_msec
+				if Engine.max_fps != 240:
+					Engine.max_fps = 240
+				_pending_peer = peer
+				_pending_req = parsed
+				_apply_request(parsed)
+				_skip_draws = 1 if bool(parsed.get("reload", false)) else 0
+				return
 		i += 1

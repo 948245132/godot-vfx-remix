@@ -63,6 +63,7 @@ export class CompositionStore {
     this.savedId = null;
     this.dirty = false;
     this._savedContent = null;
+    this._nextDocToken = 1;
     this.docToken = 1;
 
     this.state = emptyRecipe();
@@ -154,7 +155,7 @@ export class CompositionStore {
     state.durationTicks = computeCompositionDurationTicks(state.clips);
     state.revision ||= 1;
     this._replaceState(state);
-    this.docToken++;
+    this.docToken = ++this._nextDocToken;
     this.undoStack.length = this.redoStack.length = 0;
     this.savedId = savedId;
     this.dirty = dirty;
@@ -539,7 +540,7 @@ export class CompositionStore {
       return;
     }
     this._pushUndo();
-    this.docToken++;
+    this.docToken = ++this._nextDocToken;
     this.savedId = null;
     this._savedContent = null;
     preset.revision = this.state.revision;

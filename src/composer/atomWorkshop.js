@@ -458,15 +458,11 @@ export function mutateComposition(clips, { seed = 101, lockedSlots = new Set(), 
   const nextClips = origNormalized.map((c) => structuredClone(c));
   const changedNotes = [];
 
+  // M2: Capture/restore immutable `_mutateBase` for ALL unlocked clips BEFORE mutating topology,
+  // so 256-anchor budget checks see the exact same baseline tree on every repeat run (100% idempotent!).
   for (const clip of nextClips) {
     const slotId = classifyClipToAtomSlot(clip);
-    if (lockedSlots.has(slotId)) continue;
-    if (clip.runtimeSource?.live) continue;
-
-    // Preserve an immutable authored baseline (`_mutateBase`) on the first mutation so:
-    //  - Repeat identical seeds are 100% idempotent (M2)
-    //  - Intensity interpolates smoothly without compounding drift (M6)
-    //  - Nonuniform authored scale proportions stay exact (M5)
+    if (lockedSlots.has(slotId) || clip.runtimeSource?.live) continue;
     if (!clip._mutateBase) {
       clip._mutateBase = {
         motion: structuredClone(clip.motion),
@@ -476,7 +472,22 @@ export function mutateComposition(clips, { seed = 101, lockedSlots = new Set(), 
         trail: clip.trail ? structuredClone(clip.trail) : null,
         emitter: clip.emitter ? structuredClone(clip.emitter) : null,
       };
+    } else {
+      clip.motion = structuredClone(clip._mutateBase.motion);
+      clip.scale = [...clip._mutateBase.scale];
+      if (clip.kind === 'module') {
+        clip.emission = clip._mutateBase.emission;
+        if (clip.orbitBend) clip.orbitBend = { ...clip.orbitBend, strength: clip._mutateBase.orbitBendStrength };
+      }
+      if (clip._mutateBase.trail) clip.trail = structuredClone(clip._mutateBase.trail);
+      if (clip._mutateBase.emitter) clip.emitter = structuredClone(clip._mutateBase.emitter);
     }
+  }
+
+  for (const clip of nextClips) {
+    const slotId = classifyClipToAtomSlot(clip);
+    if (lockedSlots.has(slotId)) continue;
+    if (clip.runtimeSource?.live) continue;
     const base = clip._mutateBase;
 
     // 1. Ring geometry (cloneCount > 1) and orbital motion (orbit/spiral) separated cleanly (N1 + M6)
@@ -627,20 +638,24 @@ export function mutateComposition(clips, { seed = 101, lockedSlots = new Set(), 
     let n = ancestor.motion.cloneCount || 1;
     if (n <= 1) continue;
 
-    // 1. Bent core geometric angular span guard (~4.05m nominal span for Fireball projectiles)
+    // 1. Bent core geometric angular span guard (~4.05m nominal span * ancestor-to-clip scale chain!)
+    // Note: evaluateLocalMotionTransform applies `ancestor.scale` AFTER orbital offset, scaling the child mesh without scaling `ancestor.motion.radius`.
     if (clip.kind === 'module' && clip.orbitBend?.enabled) {
-      const maxScale = Math.max(...(clip.scale || [1, 1, 1]));
+      let chainScale = 1;
+      for (let p = clip.parentId ? byId.get(clip.parentId) : null; p; p = p.parentId ? byId.get(p.parentId) : null) {
+        chainScale *= Math.max(...(p.scale || [1, 1, 1]));
+        if (p === ancestor) break;
+      }
+      const maxScale = Math.max(...(clip.scale || [1, 1, 1])) * chainScale;
       const neededRadius = (cnt) => Math.ceil(((4.05 * maxScale) / ((2 * Math.PI / cnt) * 0.88)) * 100) / 100;
       let reqRadius = neededRadius(n);
       if (ancestor.motion.radius < reqRadius) {
         if (!ancLocked) {
-          // If locked oversized core exceeds max radius (10m) at cloneCount=n, reduce cloneCount first!
           while (n > 2 && neededRadius(n) > 10.0) n--;
           ancestor.motion.cloneCount = n;
           reqRadius = neededRadius(n);
           ancestor.motion.radius = Math.min(10.0, Math.max(ancestor.motion.radius, reqRadius));
         }
-        // If still tight (e.g. locked pivot or >10m), uniformly scale unlocked core preserving exact proportions (M5)
         const finalMaxSpanRad = (2 * Math.PI / ancestor.motion.cloneCount) * 0.88;
         const allowedMaxScale = (ancestor.motion.radius * finalMaxSpanRad) / 4.05;
         if (maxScale > allowedMaxScale && !clipLocked) {
@@ -650,7 +665,7 @@ export function mutateComposition(clips, { seed = 101, lockedSlots = new Set(), 
       }
     }
 
-    // 2. Orbital trail angular coverage guard: |omega| * lifetimeSec <= (360 / n) - 18 deg (strict floor!)
+    // 2. Orbital trail angular coverage guard: |omega| * lifetimeSec <= (360 / n) - 18 deg (no floor violation!)
     if (clip.kind === 'trail' && clip.trail && (ancestor.motion.mode === 'orbit' || ancestor.motion.mode === 'spiral')) {
       const omega = Math.abs(ancestor.motion.orbitSpeed || 0);
       const maxArcDeg = Math.max(18, (360 / ancestor.motion.cloneCount) - 18);
@@ -658,13 +673,12 @@ export function mutateComposition(clips, { seed = 101, lockedSlots = new Set(), 
         if (!clipLocked) {
           const safeLife = Math.max(0.05, Math.floor((maxArcDeg / omega) * 100) / 100);
           clip.trail.lifetimeSec = safeLife;
-          // If even 0.05s exceeds maxArcDeg at extreme omega, also clamp unlocked ancestor omega
           if (omega * safeLife > maxArcDeg && !ancLocked) {
-            const maxOmega = Math.max(30, Math.floor(maxArcDeg / safeLife));
+            const maxOmega = Math.max(0.1, Math.floor((maxArcDeg / safeLife) * 100) / 100);
             ancestor.motion.orbitSpeed = (ancestor.motion.orbitSpeed < 0 ? -1 : 1) * maxOmega;
           }
         } else if (!ancLocked) {
-          const maxOmega = Math.max(30, Math.floor(maxArcDeg / Math.max(0.05, clip.trail.lifetimeSec)));
+          const maxOmega = Math.max(0.1, Math.floor((maxArcDeg / Math.max(0.05, clip.trail.lifetimeSec)) * 100) / 100);
           ancestor.motion.orbitSpeed = (ancestor.motion.orbitSpeed < 0 ? -1 : 1) * maxOmega;
         }
       }

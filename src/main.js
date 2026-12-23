@@ -50,7 +50,7 @@ const threeTag = document.getElementById('threeTag');
 const godotHost = document.getElementById('godotHost');
 const godotTag = document.getElementById('godotTag');
 const godotScreen = document.getElementById('godotScreen');
-const godotCtx = godotScreen.getContext('2d');
+const godotCtx = godotScreen.getContext('2d', { alpha: false });
 const godotHud = document.getElementById('godotHud');
 const godotSetupNotice = document.getElementById('godotSetupNotice');
 const gsnBadge = document.getElementById('gsnBadge');
@@ -226,7 +226,7 @@ let compilerOperation = 0;
 let compiledSourceKey = '';
 let rebuildTimer;
 
-// Live Godot 4.8 display state (A1 Retina + Lossless WebP settle + stale-frame drop)
+// Live Godot 4 display state (Retina 2x DPR + Zero-Encode Lossless RGBA over Binary WebSocket)
 let godotStagedId = null;
 let godotDirty = false;
 let godotForceReload = false;
@@ -240,6 +240,11 @@ let godotFpsAccum = 0;
 let godotFps = 0;
 let godotLastStamp = performance.now();
 let godotWrite = Promise.resolve();
+let godotWs = null;
+let godotWsReady = false;
+let godotWsInflight = false;
+let godotWsReqStart = 0;
+let godotWsReconnectTimer = null;
 
 // Modular Composition state (M1/M2)
 const assetCache = new ModuleAssetCache();
@@ -247,7 +252,9 @@ const compositionStore = new CompositionStore();
 const moduleIndexMap = new Map(); // moduleId -> indexEntry
 const compositionGroup = new THREE.Group();
 compositionGroup.name = 'ModularCompositionRoot';
-const playback = new InstancePlayback(compositionGroup, loadClipAsset);
+const playback = new InstancePlayback(compositionGroup, loadClipAsset, {
+  onAssetFailed: (moduleId) => assetCache.markFailed(moduleId),
+});
 const runtimeModules = new Map();
 let playerSyncVersion = 0;
 let liveCompositionEffect = null;
@@ -361,6 +368,7 @@ resizeViewport();
 function markGodotInteractiveDirty() {
   godotInspecting = false;
   godotDirty = true;
+  pumpGodotWs();
   scheduleGodotLosslessSettle();
 }
 
@@ -642,17 +650,19 @@ function getRuntimeModules(effectId, source) {
 
 async function loadClipAsset(clip) {
   await moduleIndexReady;
-  if (!moduleIndexMap.has(clip.moduleId) && clip.moduleId.includes('.rt_')) {
-    await getRuntimeModules(clip.sourceEffectId, clip.runtimeSource || {
-      duration: ticksToSec(clip.sourceDurationTicks),
-    });
-  }
-  const entry = moduleIndexMap.get(clip.moduleId);
-  if (!entry) {
+  try {
+    if (!moduleIndexMap.has(clip.moduleId) && clip.moduleId.includes('.rt_')) {
+      await getRuntimeModules(clip.sourceEffectId, clip.runtimeSource || {
+        duration: ticksToSec(clip.sourceDurationTicks),
+      });
+    }
+    const entry = moduleIndexMap.get(clip.moduleId);
+    if (!entry) throw new Error(`找不到模块资产 ${clip.moduleId}`);
+    return await assetCache.load(entry);
+  } catch (err) {
     assetCache.markFailed(clip.moduleId);
-    throw new Error(`找不到模块资产 ${clip.moduleId}`);
+    throw err;
   }
-  return assetCache.load(entry);
 }
 
 async function decomposeCurrentEffectIntoTimeline({ fireballOrbit = false } = {}) {
@@ -903,7 +913,17 @@ async function stageCompiledForGodotDisplay() {
   }
 }
 
-async function fetchOneGodotFrame() {
+function shouldRenderGodotFrame() {
+  return (
+    bridgeState.godotAvailable &&
+    viewMode !== 'three' &&
+    Boolean(godotStagedId) &&
+    (documentMode === 'source' || compositionStore.state.clips.length > 0) &&
+    (isPlaying || godotDirty || godotForceReload)
+  );
+}
+
+function buildGodotFrameRequest(useRawRgba = false) {
   const reload = godotForceReload;
   const inspecting = godotInspecting && !isPlaying;
   godotForceReload = false;
@@ -920,12 +940,168 @@ async function fetchOneGodotFrame() {
     gTick = secToTicks(gTime);
   }
   const { w, h } = getGodotRenderSize(inspecting);
-  const codec = inspecting ? 'webp_lossless' : 'jpeg93';
+  // Zero-encode 100% lossless RGBA over localhost binary WebSocket up to 2.6M pixels (~1920x1350)!
+  const codec = useRawRgba && (w * h <= 2600000)
+    ? 'raw_rgba'
+    : inspecting ? 'webp_lossless' : 'jpeg93';
   const reqFrameId = ++godotFrameSeq;
   const reqRevision = godotRevision;
+  return {
+    effectId: godotStagedId,
+    time: gTime,
+    tick: gTick,
+    width: w,
+    height: h,
+    codec,
+    frameId: reqFrameId,
+    revision: reqRevision,
+    camPos: [camera.position.x, camera.position.y, camera.position.z],
+    camTarget: [controls.target.x, controls.target.y, controls.target.z],
+    fov: camera.fov,
+    bloom: bloomToggle.checked,
+    grid: gridToggle.checked,
+    reload,
+  };
+}
 
+function updateGodotStatsHud(meta, latencyMs) {
+  const now = performance.now();
+  godotFpsCount++;
+  godotFpsAccum += now - godotLastStamp;
+  godotLastStamp = now;
+  if (godotFpsAccum >= 500) {
+    godotFps = Math.round((godotFpsCount * 1000) / godotFpsAccum);
+    godotFpsCount = 0;
+    godotFpsAccum = 0;
+  }
+  const driver = meta.driver || 'Godot';
+  const method = meta.method || '';
+  const outCodec = meta.codec || 'raw_rgba';
+  const outW = meta.width || godotScreen.width;
+  const outH = meta.height || godotScreen.height;
+  const gTime = Number(meta.time ?? 0);
+  const codecLabel = outCodec === 'raw_rgba' ? '无损RGBA' : outCodec === 'webp_lossless' ? '无损WebP' : 'HQ-JPEG';
+  godotTag.textContent = `Godot 4 · ${driver}${method ? ` (${method})` : ''}`;
+  godotHud.textContent = `${outW}×${outH} · ${codecLabel} · ${godotFps || Math.round(1000 / Math.max(1, latencyMs))} FPS (${latencyMs}ms) · t=${gTime.toFixed(2)}s`;
+}
+
+function presentGodotRawRgba(buf, byteOffset, w, h) {
+  if (w <= 0 || h <= 0 || buf.byteLength < byteOffset + w * h * 4) return false;
+  if (godotScreen.width !== w || godotScreen.height !== h) {
+    godotScreen.width = w;
+    godotScreen.height = h;
+  }
+  const pixels = new Uint8ClampedArray(buf, byteOffset, w * h * 4);
+  godotCtx.putImageData(new ImageData(pixels, w, h), 0, 0);
+  return true;
+}
+
+function pumpGodotWs() {
+  if (!bridgeState.godotAvailable) return;
+  if (!godotWsReady || !godotWs || godotWs.readyState !== WebSocket.OPEN) return;
+  if (godotWsInflight) {
+    if (performance.now() - godotWsReqStart < 12000) return;
+    godotWsInflight = false;
+  }
+  if (!shouldRenderGodotFrame()) return;
+  const payload = buildGodotFrameRequest(true);
+  godotWsInflight = true;
+  godotWsReqStart = performance.now();
+  try {
+    godotWs.send(JSON.stringify(payload));
+  } catch {
+    godotWsInflight = false;
+  }
+}
+
+function connectGodotWs() {
+  if (!bridgeState.godotAvailable) return;
+  if (godotWs && (godotWs.readyState === WebSocket.CONNECTING || godotWs.readyState === WebSocket.OPEN)) return;
+  clearTimeout(godotWsReconnectTimer);
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  try {
+    const ws = new WebSocket(`${proto}//${location.host}/ws/godot-live`);
+    ws.binaryType = 'arraybuffer';
+    godotWs = ws;
+    ws.onopen = () => {
+      if (godotWs !== ws) return;
+      godotWsReady = true;
+      godotWsInflight = false;
+      pumpGodotWs();
+    };
+    ws.onmessage = async (ev) => {
+      if (godotWs !== ws || !(ev.data instanceof ArrayBuffer)) return;
+      const latencyMs = Math.round(performance.now() - godotWsReqStart);
+      godotWsInflight = false;
+      const buf = ev.data;
+      if (buf.byteLength < 4) {
+        pumpGodotWs();
+        return;
+      }
+      const metaLen = new DataView(buf).getUint32(0, true);
+      if (buf.byteLength < 4 + metaLen) {
+        pumpGodotWs();
+        return;
+      }
+      const metaJson = new TextDecoder().decode(new Uint8Array(buf, 4, metaLen));
+      let meta = {};
+      try { meta = JSON.parse(metaJson); } catch {}
+
+      // Overlap: immediately dispatch next frame on Godot GPU BEFORE painting current frame!
+      pumpGodotWs();
+
+      if (meta.error) {
+        godotHud.textContent = `Godot 渲染异常: ${meta.error}`;
+        return;
+      }
+      const respRev = Number(meta.revision ?? godotRevision);
+      const respFid = Number(meta.frameId ?? 0);
+      if (respRev !== godotRevision || respFid < lastPresentedFrameId) return;
+      lastPresentedFrameId = respFid;
+
+      const bodyOffset = 4 + metaLen;
+      if (meta.codec === 'raw_rgba') {
+        if (presentGodotRawRgba(buf, bodyOffset, Number(meta.width), Number(meta.height))) {
+          updateGodotStatsHud(meta, latencyMs);
+        }
+      } else {
+        const blob = new Blob([new Uint8Array(buf, bodyOffset)], { type: meta.mime || 'image/jpeg' });
+        const bmp = await createImageBitmap(blob);
+        if (respRev !== godotRevision) {
+          bmp.close();
+          return;
+        }
+        if (godotScreen.width !== bmp.width || godotScreen.height !== bmp.height) {
+          godotScreen.width = bmp.width;
+          godotScreen.height = bmp.height;
+        }
+        godotCtx.drawImage(bmp, 0, 0);
+        bmp.close();
+        updateGodotStatsHud(meta, latencyMs);
+      }
+    };
+    ws.onerror = () => {
+      godotWsReady = false;
+      godotWsInflight = false;
+    };
+    ws.onclose = () => {
+      if (godotWs === ws) {
+        godotWs = null;
+        godotWsReady = false;
+        godotWsInflight = false;
+        if (bridgeState.godotAvailable) godotWsReconnectTimer = setTimeout(connectGodotWs, 1000);
+      }
+    };
+  } catch {
+    godotWsReady = false;
+    godotWsInflight = false;
+  }
+}
+
+async function fetchOneGodotFrame() {
+  const payload = buildGodotFrameRequest(true);
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), reload ? 12000 : 5000);
+  const timer = setTimeout(() => ac.abort(), payload.reload ? 12000 : 5000);
   const t0 = performance.now();
 
   try {
@@ -933,64 +1109,50 @@ async function fetchOneGodotFrame() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ac.signal,
-      body: JSON.stringify({
-        effectId: godotStagedId,
-        time: gTime,
-        tick: gTick,
-        width: w,
-        height: h,
-        codec,
-        frameId: reqFrameId,
-        revision: reqRevision,
-        camPos: [camera.position.x, camera.position.y, camera.position.z],
-        camTarget: [controls.target.x, controls.target.y, controls.target.z],
-        fov: camera.fov,
-        bloom: bloomToggle.checked,
-        grid: gridToggle.checked,
-        reload,
-      }),
+      body: JSON.stringify(payload),
     });
     clearTimeout(timer);
 
     if (resp.status === 200) {
-      const respRev = parseInt(resp.headers.get('X-Godot-Revision') || String(reqRevision), 10);
-      const respFid = parseInt(resp.headers.get('X-Godot-Frame-Id') || String(reqFrameId), 10);
+      const respRev = parseInt(resp.headers.get('X-Godot-Revision') || String(payload.revision), 10);
+      const respFid = parseInt(resp.headers.get('X-Godot-Frame-Id') || String(payload.frameId), 10);
       if (respRev !== godotRevision || respFid < lastPresentedFrameId) {
         return; // Drop stale frame
       }
       lastPresentedFrameId = respFid;
 
-      const blob = await resp.blob();
-      const bmp = await createImageBitmap(blob);
-      if (respRev !== godotRevision) {
+      const outCodec = resp.headers.get('X-Godot-Codec') || payload.codec;
+      const outW = parseInt(resp.headers.get('X-Godot-Width') || String(payload.width), 10);
+      const outH = parseInt(resp.headers.get('X-Godot-Height') || String(payload.height), 10);
+      const meta = {
+        driver: resp.headers.get('X-Godot-Driver') || 'Godot',
+        method: resp.headers.get('X-Godot-Method') || '',
+        codec: outCodec,
+        width: outW,
+        height: outH,
+        time: payload.time,
+      };
+      if (outCodec === 'raw_rgba') {
+        const buf = await resp.arrayBuffer();
+        if (respRev !== godotRevision) return;
+        if (presentGodotRawRgba(buf, 0, outW, outH)) {
+          updateGodotStatsHud(meta, Math.round(performance.now() - t0));
+        }
+      } else {
+        const blob = await resp.blob();
+        const bmp = await createImageBitmap(blob);
+        if (respRev !== godotRevision) {
+          bmp.close();
+          return;
+        }
+        if (godotScreen.width !== bmp.width || godotScreen.height !== bmp.height) {
+          godotScreen.width = bmp.width;
+          godotScreen.height = bmp.height;
+        }
+        godotCtx.drawImage(bmp, 0, 0);
         bmp.close();
-        return;
+        updateGodotStatsHud(meta, Math.round(performance.now() - t0));
       }
-      if (godotScreen.width !== bmp.width || godotScreen.height !== bmp.height) {
-        godotScreen.width = bmp.width;
-        godotScreen.height = bmp.height;
-      }
-      godotCtx.drawImage(bmp, 0, 0);
-      bmp.close();
-
-      const now = performance.now();
-      godotFpsCount++;
-      godotFpsAccum += now - godotLastStamp;
-      godotLastStamp = now;
-      if (godotFpsAccum >= 500) {
-        godotFps = Math.round((godotFpsCount * 1000) / godotFpsAccum);
-        godotFpsCount = 0;
-        godotFpsAccum = 0;
-      }
-      const ms = Math.round(now - t0);
-      const driver = resp.headers.get('X-Godot-Driver') || 'Godot';
-      const method = resp.headers.get('X-Godot-Method') || '';
-      const outCodec = resp.headers.get('X-Godot-Codec') || codec;
-      const outW = resp.headers.get('X-Godot-Width') || bmp.width;
-      const outH = resp.headers.get('X-Godot-Height') || bmp.height;
-      const codecLabel = outCodec === 'webp_lossless' ? '无损WebP' : 'HQ-JPEG';
-      godotTag.textContent = `Godot 4.8 · ${driver}${method ? ` (${method})` : ''}`;
-      godotHud.textContent = `${outW}×${outH} · ${codecLabel} · ${godotFps || Math.round(1000 / Math.max(1, ms))} FPS (${ms}ms) · t=${gTime.toFixed(2)}s`;
     } else if (resp.status !== 204) {
       const errData = await resp.json().catch(() => ({}));
       godotHud.textContent = `Godot 渲染异常: ${errData.error || resp.status}`;
@@ -1006,13 +1168,15 @@ async function fetchOneGodotFrame() {
 async function startGodotPump() {
   await bridgeReady;
   if (!bridgeState.godotAvailable) return;
+  connectGodotWs();
   while (true) {
-    if (viewMode !== 'three' && godotStagedId && (documentMode === 'source' || compositionStore.state.clips.length)
-        && (isPlaying || godotDirty || godotForceReload)) {
+    if (godotWsReady) {
+      pumpGodotWs();
+      await new Promise((r) => setTimeout(r, 16));
+    } else if (shouldRenderGodotFrame()) {
       await fetchOneGodotFrame();
-      await new Promise((r) => requestAnimationFrame(r));
     } else {
-      await new Promise((r) => setTimeout(r, 30));
+      await new Promise((r) => setTimeout(r, 16));
     }
   }
 }
@@ -1970,18 +2134,16 @@ function animate(now) {
   if (isPlaying && !gizmos.dragging && (documentMode === 'source' || compositionStore.state.clips.length)) {
     if (documentMode === 'composition') {
       elapsed += dt;
-      const totalSec = Math.max(0.5, ticksToSec(compositionStore.state.durationTicks));
-      if (elapsed >= totalSec) {
-        if ((compositionStore.state.loopMode || 'loop') === 'loop') {
-          elapsed = elapsed % totalSec;
-        } else {
-          elapsed = totalSec;
-          isPlaying = false;
-          playPauseBtn.textContent = '播放';
-          scheduleGodotLosslessSettle();
-        }
+      const totalTicks = Math.max(120, compositionStore.state.durationTicks || 720);
+      const totalSec = ticksToSec(totalTicks);
+      if ((compositionStore.state.loopMode || 'loop') === 'once' && secToTicks(elapsed) >= totalTicks) {
+        elapsed = totalSec;
+        isPlaying = false;
+        playPauseBtn.textContent = '播放';
+        scheduleGodotLosslessSettle();
       }
-      evaluateCompositionAtTick(secToTicks(elapsed));
+      const tick = canonicalizeCompositionTick();
+      evaluateCompositionAtTick(tick);
       timelineSlider.value = String(Math.min(totalSec, elapsed));
       timeLabel.textContent = `${elapsed.toFixed(2)}s / ${totalSec.toFixed(2)}s`;
       godotDirty = true;
@@ -1997,6 +2159,7 @@ function animate(now) {
       godotDirty = true;
     }
   }
+  if (godotWsReady && !godotWsInflight) pumpGodotWs();
 
   if (!gizmos.dragging) controls.update();
 

@@ -12,7 +12,7 @@
 
 <br />
 
-**[🚀 打开 GitHub Pages 在线工作台](https://948245132.github.io/godot-vfx-remix/)** · **[🎲 混合技能展示](#随机拼接混合技能实机展示--remixed-vfx-showcase)** · **[⚡ 快速开始](#快速开始--quick-start)** · **[📦 Godot 4 集成](#在-godot-4-项目中使用导出的特效)** · **[🙏 致谢](#致谢--acknowledgements)**
+**[🚀 打开 GitHub Pages 在线工作台](https://948245132.github.io/godot-vfx-remix/)** · **[🎲 混合技能展示](#随机拼接混合技能实机展示--remixed-vfx-showcase)** · **[🔧 原理解析](#工作原理与性能优化--how-it-works)** · **[⚡ 配置向导](#快速开始与配置向导--quick-start)** · **[🤖 AI 协作指南](./AGENTS.md)** · **[🙏 致谢](#致谢--acknowledgements)**
 
 <br />
 
@@ -59,20 +59,43 @@
 | **⚡ 浏览器内一键编译 Godot 4** | 自动提取 Three.js 场景树、Mesh / MultiMesh 实例数据、程序化纹理，将 GLSL 转译为 Godot 4 `.gdshader`，输出 `.tscn`、`vfx_driver.gd`、二进制动画包与贴图 |
 | **📚 142 款内置可调参特效** | 内置 **100 款 00GameDevs** + **42 款 Vision PCG** 元素特效（飞弹 / 光束 / 爆破 / 灵气 / 护墙 / 核心 / 聚能），支持滑块实时调参并另存为自定义变体 |
 | **🎨 粒子拆解与二次创作** | 支持实时拆解特效与 119 个预置模块自由混搭，提供 3D Gizmo 拖拽、240Hz 多轨道时间轴、7 槽位原子工坊、自定义发射器与世界空间拖尾 |
-| **🖥️ Three.js ↔ Godot 4 实机分屏** | 本地运行支持右侧直连本机 Godot 4 实机画面（ACES + Bloom + 4x MSAA），支持网页内编辑 `.gdshader` 一键热重载与无头自动化校验 |
+| **🖥️ Three.js ↔ Godot 4 实机分屏** | 本地运行通过 **二进制 WebSocket + 零编码无损 RGBA 流** 直连本机 Godot 4 实机渲染（按需 `UPDATE_ONCE` + 动态 `240/30 FPS` + ACES + Bloom + 4x MSAA），支持网页改 `.gdshader` 一键热重载与无头校验 |
 | **📦 零门槛导出** | 浏览器内一键打包下载 Godot 4 `.zip`，或通过环境变量 `VFX_EXPORT_DIR` 一键写入你的 Godot 工程目录 |
 
 ---
 
-## ⚡ 快速开始 / Quick Start
+## 🔧 工作原理与性能优化 / How It Works
+
+```text
+Three.js / GLSL 特效 (142 款)
+        │
+        ├─▶ [拆解与二次创作] 119 预置模块 + 240Hz 多轨道时间轴 + 7 槽位原子工坊 + 轨迹/拖尾/粒子发射器
+        │
+        ▼
+[浏览器内编译器] 场景树提取 → GLSL 转译 .gdshader → 贴图与二进制动画包打包
+        │
+        ├──▶ 📦 下载 Godot 4 ZIP（纯浏览器即可完成，直接放入任意 Godot 4 工程）
+        └──▶ 🖥️ 本地 Godot 4 桥接（二进制 WebSocket + raw_rgba 零编码回传，实机对比 & 热重载）
+```
+
+- **为什么在线版就能直接编译导出？**  
+  核心的 Three.js 场景采样、GLSL→GDShader 转译、纹理提取与 ZIP 打包全部在浏览器端以纯 JS 完成，不依赖服务器；只有右侧「Godot 4 实机渲染画面」「无头校验」与「一键写入本地目录」需要本地 Vite 桥接进程调用本机 Godot 4。
+- **为什么本地实机分屏流畅且几乎无画质损失？**  
+  本地桥接采用原生 **Binary WebSocket (`/ws/godot-live`) + `raw_rgba` 零编解码传输**，配合 Godot 侧 `SubViewport.UPDATE_ONCE` 按需渲染与活跃 `240 FPS` / 空闲 `30 FPS` 自适应限帧，在交互与静止状态下都能保持低延迟与像素级无损对比。
+
+---
+
+## ⚡ 快速开始与配置向导 / Quick Start
 
 ### 方式一：直接在线体验（零安装）
 
 打开 **[https://948245132.github.io/godot-vfx-remix/](https://948245132.github.io/godot-vfx-remix/)** 即可在浏览器中使用预览、拆解重组、原子工坊、编译转译与下载 Godot 4 ZIP 全部功能。
 
-### 方式二：本地运行（解锁 Godot 4 实机分屏与自动校验）
+### 方式二：拉取到本地运行（完整功能 + Godot 4 实机联动）
 
-**环境要求**：Node.js `>= 18`；Godot 4（可选，仅实机分屏渲染与无头校验需要）。
+**环境要求**：
+- **Node.js `>= 18`**（必须，推荐 Node 20 / 22）
+- **Godot 4**（可选；不装也能跑完整网页编译与下载 ZIP，装上后解锁右侧实机分屏渲染、热重载与无头校验）
 
 ```bash
 git clone https://github.com/948245132/godot-vfx-remix.git
@@ -83,19 +106,30 @@ npm run dev
 
 启动后访问 `http://localhost:5178`。
 
-#### 可选环境变量
+#### 按平台配置本地 Godot 4 路径（`GODOT_BIN`）与导出目录（`VFX_EXPORT_DIR`）
+
+| 操作系统 | 启动示例（指定 Godot 4 路径 + 一键导出到你的游戏项目） |
+| :--- | :--- |
+| **macOS** | 默认自动查找 `/Applications/Godot.app/Contents/MacOS/Godot`；自定义路径：<br>`GODOT_BIN=/path/to/Godot VFX_EXPORT_DIR=/path/to/my-game/vfx npm run dev` |
+| **Linux** | 若 `godot` 已在 `PATH` 中直接 `npm run dev`；否则：<br>`GODOT_BIN=/usr/local/bin/godot4 VFX_EXPORT_DIR=/path/to/my-game/vfx npm run dev` |
+| **Windows (PowerShell)** | `$env:GODOT_BIN="C:\Tools\Godot_v4.exe"; $env:VFX_EXPORT_DIR="D:\MyGame\vfx"; npm run dev` |
+
+> **如何确认本地 Godot 联动是否生效？**  
+> 启动后如果右侧「Godot 4 实机显示器」直接显示实时渲染画面，说明联动成功；如果显示配置引导卡片，可访问 `http://localhost:5178/api/bridge-info` 查看当前检测到的 `godotBin` 路径并按上表设置 `GODOT_BIN` 重启即可。
+
+#### 环境变量一览
 
 | 环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- |
-| `GODOT_BIN` | macOS: `/Applications/Godot.app/Contents/MacOS/Godot`<br>其他平台: `godot` | 本地 Godot 4 可执行文件路径 |
-| `VFX_EXPORT_DIR` | `./exports` | 界面「导出到本地目录」或 CLI `--export` 的输出目录，可直接指向你的 Godot 工程资源目录 |
-| `LIVE_GODOT_PORT` | `5179` | 本地 Godot 实机画面桥接服务的 TCP 端口 |
+| `GODOT_BIN` | macOS: `/Applications/Godot.app/Contents/MacOS/Godot`<br>Linux / Windows: `godot` | 本地 Godot 4 可执行文件路径 |
+| `VFX_EXPORT_DIR` | `./exports` | 点击界面「🚀 导出到本地目录」或 CLI `--export` 的目标目录，可直接指向你的 Godot 工程资源目录 |
+| `LIVE_GODOT_PORT` | `5179` | 本地 Godot 实机渲染守护进程的 TCP 端口 |
+| `VITE_BASE_PATH` | `/` | 静态部署子路径前缀（GitHub Pages 自动注入 `/<repo-name>/`） |
 
-示例（指定 Godot 路径并将导出直接同步到你的游戏工程）：
+### 🤖 给 AI 编程助手的指引（Claude Code / Codex / Antigravity / Cursor）
 
-```bash
-GODOT_BIN=/path/to/godot VFX_EXPORT_DIR=/path/to/my-godot-game/vfx npm run dev
-```
+本仓库根目录提供了专门给 AI 阅读的 **[AGENTS.md](./AGENTS.md)**：  
+当你把本项目拉取到本地并交给 AI 助手帮你配置环境、接入自己的 Godot 工程或二次开发时，AI 会自动读取 `AGENTS.md` 中的**环境检测流程、Godot 路径提示规则、架构模块说明、测试命令与第三方协议边界**，直接为你完成配置并给出准确提示。
 
 ---
 
@@ -122,6 +156,7 @@ func spawn_vfx(pos: Vector3) -> void:
 
 ```text
 godot-vfx-remix/
+├── AGENTS.md                   # 给 AI 编程助手阅读的配置、架构与提示规范
 ├── index.html                  # 主界面入口
 ├── vite.config.js              # Vite 配置与本地 Godot 4 实机渲染/校验/导出桥接服务
 ├── docs/images/                # README 演示截图与实机渲染展示图

@@ -130,9 +130,10 @@ function evaluateEmitter(instance, clip, tick, timings, muted, solo) {
 // Anchors exist immediately, even while their independent payloads are loading.
 // This keeps a child's transform valid when its parent is soloed out or still loading.
 export class InstancePlayback {
-  constructor(group, loadAsset) {
+  constructor(group, loadAsset, { onAssetFailed = null } = {}) {
     this.group = group;
     this.loadAsset = loadAsset;
+    this.onAssetFailed = onAssetFailed;
     this.instances = new Map();
     this.plan = [];
     this.trailGroup = new Group();
@@ -186,6 +187,7 @@ export class InstancePlayback {
         instance.anchor.add(instance.player.root);
       }).catch((error) => {
         console.error('模块加载失败', clip.moduleId, error);
+        this.onAssetFailed?.(clip.moduleId);
         instance.pending = null;
         return clip.titleZh || clip.moduleId;
       });
