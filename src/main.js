@@ -127,6 +127,30 @@ const bridgeState = {
 
 function updateGodotBridgeUi() {
   if (!bridgeState.checked) return;
+  const isWebOnly = !bridgeState.bridge;
+  document.body.classList.toggle('web-only', isWebOnly);
+
+  const splitBtn = document.querySelector('.vm-btn[data-mode="split"]');
+  const threeBtn = document.querySelector('.vm-btn[data-mode="three"]');
+
+  if (isWebOnly) {
+    godotSetupNotice.classList.add('hidden');
+    if (splitBtn) splitBtn.textContent = '📦 导出 Godot 特效';
+    if (threeBtn) threeBtn.textContent = '🧩 拆解拼装 (粒子工坊)';
+    downloadZipBtn.textContent = '📦 导出 Godot 4 特效 (ZIP)';
+    applyHotEditBtn.textContent = '💾 保存代码修改（导出生效）';
+    if (!lastEmitted) {
+      codeContent.value =
+        '点击右上角「⚡ 编译到 Godot 4」，即可在浏览器内实时拆解 Three.js 场景、转译全部 .gdshader、提取程序化贴图，并一键点击「📦 导出 Godot 4 特效 (ZIP)」导入你的 Godot 4 项目。';
+    }
+    if (viewMode === 'godot') viewMode = 'split';
+    return;
+  }
+
+  if (splitBtn) splitBtn.textContent = '分屏对比 (Three | Godot 4)';
+  if (threeBtn) threeBtn.textContent = '仅 Three.js (拆解拼装)';
+  downloadZipBtn.textContent = '📦 下载 Godot 4 ZIP';
+
   if (bridgeState.godotAvailable) {
     godotSetupNotice.classList.add('hidden');
     applyHotEditBtn.textContent = '🔥 保存并热重载 Godot 4';
@@ -136,28 +160,15 @@ function updateGodotBridgeUi() {
   }
 
   godotSetupNotice.classList.remove('hidden');
-  if (!bridgeState.bridge) {
-    godotTag.textContent = 'Godot 4 实机显示器（在线预览未连接）';
-    godotHud.textContent = '纯浏览器模式 · 编译与下载 ZIP 均可正常使用';
-    gsnBadge.textContent = '在线体验模式（无需后端）';
-    gsnTitle.textContent = 'Godot 4 实机预览需在本地配置 Godot';
-    gsnDesc.textContent =
-      '当前为纯浏览器在线体验版：左侧 Three.js 预览、142 款特效浏览、粒子拆解与 7 槽位原子变体工坊、右侧编译转译 .gdshader 与「下载 Godot 4 ZIP」均可直接使用。如需实时对比 Godot 4 实机渲染或无头校验，请克隆到本地并配置 Godot 4：';
-    gsnCmd.textContent = LOCAL_GODOT_SETUP_CMD;
-    applyHotEditBtn.textContent = '💾 保存代码修改（ZIP 生效）';
-    verifyGodotBtn.title = '在线版无法调用本机 Godot 进程，点击查看本地配置方式';
-    exportLocalBtn.title = '在线版请直接使用「下载 Godot 4 ZIP」，点击查看本地同步方式';
-  } else {
-    godotTag.textContent = 'Godot 4 实机显示器（未找到 Godot）';
-    godotHud.textContent = '未检测到本地 Godot 4 可执行文件';
-    gsnBadge.textContent = '需要配置本地 Godot 4';
-    gsnTitle.textContent = '未检测到 Godot 4 可执行文件';
-    gsnDesc.textContent =
-      `当前未在 ${bridgeState.godotBin || '默认路径'} 找到 Godot 4。你仍可正常预览、拆解重组、编译并导出 ZIP / 本地目录；如需开启右侧实机渲染与校验，请安装 Godot 4 并指定 GODOT_BIN 重启开发服务：`;
-    gsnCmd.textContent = 'GODOT_BIN=/path/to/godot npm run dev';
-    applyHotEditBtn.textContent = '💾 保存代码修改';
-    verifyGodotBtn.title = '需要先配置本地 GODOT_BIN 环境变量';
-  }
+  godotTag.textContent = 'Godot 4 实机显示器（未找到 Godot）';
+  godotHud.textContent = '未检测到本地 Godot 4 可执行文件';
+  gsnBadge.textContent = '需要配置本地 Godot 4';
+  gsnTitle.textContent = '未检测到 Godot 4 可执行文件';
+  gsnDesc.textContent =
+    `当前未在 ${bridgeState.godotBin || '默认路径'} 找到 Godot 4。你仍可正常预览、拆解重组、编译并导出 ZIP / 本地目录；如需开启右侧实机渲染与校验，请安装 Godot 4 并指定 GODOT_BIN 重启开发服务：`;
+  gsnCmd.textContent = 'GODOT_BIN=/path/to/godot npm run dev';
+  applyHotEditBtn.textContent = '💾 保存代码修改';
+  verifyGodotBtn.title = '需要先配置本地 GODOT_BIN 环境变量';
 }
 
 async function detectLocalBridge() {
@@ -187,7 +198,7 @@ async function detectLocalBridge() {
   return bridgeState;
 }
 
-const bridgeReady = detectLocalBridge();
+let bridgeReady = Promise.resolve(bridgeState);
 
 gsnComposeBtn.addEventListener('click', () => setViewMode('three'));
 gsnCopyCmdBtn.addEventListener('click', async () => {
@@ -458,7 +469,11 @@ function updateLayoutVisibility() {
   compositionGroup.visible = documentMode === 'composition';
 
   threeTag.textContent = documentMode === 'composition' ? 'Three.js 自由组装预览 (WebGL2)' : 'Three.js 原版 (WebGL2)';
-  compilerTitleText.textContent = documentMode === 'composition' ? 'Godot 4.8 复合特效编译器' : 'Godot 4.8 网页编译器';
+  if (bridgeState.checked && !bridgeState.bridge) {
+    compilerTitleText.textContent = documentMode === 'composition' ? 'Godot 4 复合特效导出' : 'Godot 4 特效导出';
+  } else {
+    compilerTitleText.textContent = documentMode === 'composition' ? 'Godot 4 复合特效编译器' : 'Godot 4 网页编译器';
+  }
   hitBtn.disabled = documentMode === 'composition';
   stopBtn.disabled = documentMode === 'composition';
 
@@ -488,6 +503,7 @@ async function setDocumentMode(mode) {
 }
 
 function setViewMode(mode) {
+  if (bridgeState.checked && !bridgeState.bridge && mode === 'godot') mode = 'split';
   viewMode = mode;
   updateLayoutVisibility();
   if (viewMode !== 'three') {
@@ -1180,7 +1196,6 @@ async function startGodotPump() {
     }
   }
 }
-startGodotPump();
 
 // --- Sidebar Rendering ---
 function renderCategories() {
@@ -2188,6 +2203,8 @@ function animate(now) {
   }
 }
 
+bridgeReady = detectLocalBridge();
+startGodotPump();
 renderCategories();
 renderEffectList();
 const moduleIndexReady = loadModuleIndex();

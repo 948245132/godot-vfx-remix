@@ -354,6 +354,24 @@ html, body {
 .viewport-split.empty.mode-godot .canvas-host { display: block; }
 .viewport-split.empty.mode-godot .godot-host { display: none; }
 
+/* Static web / GitHub Pages mode: hide local-only Godot live pane & local verification buttons, keep clean export */
+body.web-only .viewport-split {
+  grid-template-columns: 1fr !important;
+}
+body.web-only #godotHost,
+body.web-only #viewportResizer,
+body.web-only .vm-btn[data-mode="godot"],
+body.web-only #verifyGodotBtn,
+body.web-only #exportLocalBtn {
+  display: none !important;
+}
+body.web-only .export-bar {
+  display: flex;
+}
+body.web-only #downloadZipBtn {
+  flex: 1;
+}
+
 .composition-empty {
   display: grid;
   place-items: center;
