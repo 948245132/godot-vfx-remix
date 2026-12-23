@@ -965,8 +965,14 @@ function renderCategories() {
   for (const cat of allCategories) {
     const btn = document.createElement('button');
     btn.className = `cat-chip ${cat === activeCategory ? 'active' : ''}`;
-    const count = cat === 'all' ? allEffects.length : allEffects.filter((e) => e.folder === cat).length;
-    btn.textContent = `${cat} (${count})`;
+    const count =
+      cat === 'all'
+        ? allEffects.length
+        : cat === 'vision-pcg'
+          ? allEffects.filter((e) => e.source === 'vision-pcg').length
+          : allEffects.filter((e) => e.folder === cat).length;
+    const label = cat === 'vision-pcg' ? 'Vision PCG' : cat;
+    btn.textContent = `${label} (${count})`;
     btn.onclick = () => {
       activeCategory = cat;
       renderCategories();
@@ -979,9 +985,13 @@ function renderCategories() {
 function renderEffectList() {
   const q = searchInput.value.trim().toLowerCase();
   const filtered = allEffects.filter((e) => {
-    if (activeCategory !== 'all' && e.folder !== activeCategory) return false;
+    if (activeCategory === 'vision-pcg') {
+      if (e.source !== 'vision-pcg') return false;
+    } else if (activeCategory !== 'all' && e.folder !== activeCategory) {
+      return false;
+    }
     if (!q) return true;
-    const hay = `${e.id} ${e.name?.zh || ''} ${e.name?.en || ''} ${e.folder} ${(e.schools || []).join(' ')}`.toLowerCase();
+    const hay = `${e.id} ${e.name?.zh || ''} ${e.name?.en || ''} ${e.folder} ${e.source || ''} ${(e.schools || []).join(' ')}`.toLowerCase();
     return hay.includes(q);
   });
 
@@ -989,6 +999,7 @@ function renderEffectList() {
   for (const e of filtered) {
     const div = document.createElement('div');
     div.className = `effect-item ${e.id === selectedEffectId && !skillLibrary.activeVariant ? 'active' : ''}`;
+    const tag = e.source === 'vision-pcg' ? `Vision PCG · ${e.folder}` : e.folder;
     div.innerHTML = `
       <div class="ei-top">
         <span class="ei-name">${e.name?.zh || e.id}</span>
@@ -996,7 +1007,7 @@ function renderEffectList() {
       </div>
       <div class="ei-sub">
         <span class="mono">${e.id}</span>
-        <span>${e.folder}</span>
+        <span>${tag}</span>
       </div>
     `;
     div.onclick = () => requestSourceSwitch(e.id);
@@ -1046,12 +1057,15 @@ function buildOptionsUi(options) {
       input.value = val;
     } else if (typeof val === 'number') {
       const base = currentModule.defaultOptions?.[key] ?? val;
+      const spec = currentEffectMeta?.optionSpecs?.[key];
       input.type = 'range';
-      input.min = Math.min(val, base, key === 'speed' ? 0.1 : 0.05);
-      input.max = Math.max(val, ['size', 'speed'].includes(key) ? 3 : key === 'density' ? 2 : Math.max(2, base * 3));
-      input.step = 'any';
+      input.min = spec ? spec.min : Math.min(val, base, key === 'speed' ? 0.1 : 0.05);
+      input.max = spec
+        ? spec.max
+        : Math.max(val, ['size', 'speed'].includes(key) ? 3 : key === 'density' ? 2 : Math.max(2, base * 3));
+      input.step = spec ? spec.step : 'any';
       input.value = val;
-      readout.textContent = String(val);
+      readout.textContent = `${val}${spec?.unit || ''}`;
       wrap.append(readout);
     } else if (typeof val === 'boolean') {
       input.type = 'checkbox';
@@ -1063,12 +1077,24 @@ function buildOptionsUi(options) {
     input.addEventListener('input', () => {
       const value = input.type === 'range' ? Number(input.valueAsNumber.toFixed(3))
         : input.type === 'checkbox' ? input.checked : input.value;
+      const spec = currentEffectMeta?.optionSpecs?.[key];
       currentOptions[key] = value;
-      readout.textContent = String(value);
+      readout.textContent = `${value}${spec?.unit || ''}`;
       variantStatus.textContent = skillLibrary.activeVariant ? '已修改' : '';
       documentVersion++;
       invalidateBuild(true);
-      activeFx?.setOptions?.({ [key]: value });
+      if (activeFx?.setOptions) {
+        activeFx.setOptions({ [key]: value });
+      } else if (currentModule) {
+        const rebuilt = createSourcePreview(currentModule, currentOptions);
+        if (activeFx) {
+          scene.remove(activeFx.group);
+          try { activeFx.dispose?.(); } catch (err) { console.warn(err); }
+        }
+        activeFx = rebuilt;
+        scene.add(activeFx.group);
+        activeFx.group.visible = documentMode === 'source';
+      }
     });
     optionsRow.appendChild(wrap);
   }

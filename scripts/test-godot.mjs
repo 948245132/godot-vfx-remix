@@ -4,9 +4,31 @@ import path from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { effects, loadEffect } from '../vendor/00GameDevs-VFX-Library/index.js';
+import { allEffects as effects, loadEffectModule as loadEffect } from '../src/catalog.js';
 import { extractAndCompileEffect } from '../src/compiler/sceneExtractor.js';
 import { emitGodotProjectFiles } from '../src/compiler/godotEmitter.js';
+
+// Minimal Canvas2D polyfill for Node.js headless tests of CanvasTexture-based VFX (e.g. Vision PCG)
+if (typeof globalThis.document === 'undefined') {
+  globalThis.document = {
+    createElement(tag) {
+      if (tag !== 'canvas') return {};
+      const c = { width: 256, height: 256, data: null };
+      const noopGrad = () => ({ addColorStop() {} });
+      c.getContext = () => ({
+        createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: (img) => { c.data = img.data; },
+        getImageData: (x, y, w, h) => ({ data: c.data || new Uint8ClampedArray(w * h * 4) }),
+        createRadialGradient: noopGrad,
+        createLinearGradient: noopGrad,
+        fillRect() {}, clearRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+        beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {},
+        quadraticCurveTo() {}, bezierCurveTo() {}, fill() {}, stroke() {}, drawImage() {},
+      });
+      return c;
+    },
+  };
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -27,6 +49,7 @@ const DEFAULT_EXPORT_DIR = process.env.VFX_EXPORT_DIR || path.join(ROOT, 'export
 function parseArgs(argv) {
   const opts = {
     all: false,
+    visionPcg: false,
     open: false,
     exportDir: null,
     resPrefix: 'res://vfx',
@@ -38,6 +61,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--all') opts.all = true;
+    else if (a === '--vision-pcg') opts.visionPcg = true;
     else if (a === '--open') opts.open = true;
     else if (a === '--export') opts.exportDir = DEFAULT_EXPORT_DIR;
     else if (a === '--export-dir' && argv[i + 1]) opts.exportDir = path.resolve(argv[++i]);
@@ -50,7 +74,8 @@ function parseArgs(argv) {
   node scripts/test-godot.mjs [effect_id ...] [options]
 
 Options:
-  --all                Test all 100 effects in 00GameDevs-VFX-Library
+  --all                Test all effects (00GameDevs + Vision PCG)
+  --vision-pcg         Test all 42 Vision PCG exported effects
   --open               Launch Godot preview window on the first tested effect
   --export             Export verified effects to VFX_EXPORT_DIR (default: ./exports)
   --export-dir <dir>   Export verified effects to a custom directory
@@ -61,7 +86,8 @@ Options:
 
 Examples:
   npm test
-  npm test -- fireball black-hole
+  npm test -- fireball vpcg-fire-missile
+  npm test -- --vision-pcg --fps 15 --duration 1.0
   npm test -- --open flame-magic-bolt
   npm test -- --export-dir ../my-godot-game/vfx fireball
   npm test -- --all --fps 15 --duration 1.0`);
@@ -72,6 +98,8 @@ Examples:
   }
   if (opts.all) {
     opts.ids = effects.map((e) => e.id);
+  } else if (opts.visionPcg) {
+    opts.ids = effects.filter((e) => e.source === 'vision-pcg').map((e) => e.id);
   } else if (opts.ids.length === 0) {
     opts.ids = DEFAULT_IDS;
   }

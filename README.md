@@ -4,7 +4,7 @@
 将 Three.js / GLSL 3D 特效直接编译为 Godot 4 原生场景与着色器，并支持将粒子与视觉层拆解为独立模块进行时间轴二次创作与重组。
 
 > **在线体验（GitHub Pages）**：https://948245132.github.io/godot-vfx-remix/  
-> 纯浏览器即可体验 100+ 特效预览、粒子拆解重组、浏览器内编译转译 `.gdshader` 并一键下载 Godot 4 ZIP 包；如需开启「Godot 4 实机分屏渲染」「实机无头校验」与「一键导出到本地项目」，请按下方「快速开始」克隆到本地并配置 Godot 4。
+> 纯浏览器即可体验 **142 款**内置特效预览（100 款 00GameDevs + 42 款 Vision PCG 元素特效）、粒子拆解重组、浏览器内编译转译 `.gdshader` 并一键下载 Godot 4 ZIP 包；如需开启「Godot 4 实机分屏渲染」「实机无头校验」与「一键导出到本地项目」，请按下方「快速开始」克隆到本地并配置 Godot 4。
 
 ---
 
@@ -34,7 +34,9 @@ godot-vfx-remix/
 ├── godot_verify/               # 本地 Godot 4 实机渲染与无头校验宿主工程
 ├── scripts/                    # 命令行验证、模块库构建与运动一致性测试脚本
 ├── saved_compositions/         # 本地保存的自定义二次创作技能配方（默认 gitignored）
-└── vendor/00GameDevs-VFX-Library/ # 内置开源基础特效库（MIT License）
+├── vendor/
+│   ├── 00GameDevs-VFX-Library/ # 内置 100 款基础特效库（MIT License）
+│   └── vision-pcg-vfx/         # 内置 42 款 Vision PCG 导出元素特效（Vision PCG Asset License）
 ```
 
 ---
@@ -103,7 +105,10 @@ npm test
 # 校验指定特效并导出到自定义目录
 npm test -- fireball black-hole --export-dir ./exports --res-prefix res://vfx
 
-# 校验全部内置特效
+# 校验全部 42 款 Vision PCG 导出特效
+npm test -- --vision-pcg --fps 15 --duration 1.0
+
+# 校验全部内置特效（00GameDevs + Vision PCG）
 npm test -- --all --fps 15 --duration 1.0
 
 # 校验 Three.js 与 Godot 4 运动轨迹一致性
@@ -123,8 +128,18 @@ npm run build:modules
 
 ## 开源协议与商业使用说明 / License
 
-- 本仓库源代码采用 **[Apache License 2.0](./LICENSE)** 开源，允许个人与商业项目自由使用、修改与分发。
-- **导出产物归属**：使用本工具编译或二次创作生成的 Godot 特效文件（`.tscn`、`.gdshader`、贴图及动画数据包等）归使用者所有，可自由用于商业与非商业游戏项目。
-- **第三方致谢**：
-  - 内置基础特效源库 [`00GameDevs-VFX-Library`](./vendor/00GameDevs-VFX-Library/LICENSE)（MIT License，Copyright © 2026 00GameDevs）。
-  - [Three.js](https://threejs.org/)（MIT License）与 [fflate](https://github.com/101arrowz/fflate)（MIT License）。
+- **本仓库编译器与工具源码**：采用 **[Apache License 2.0](./LICENSE)** 开源，允许个人与商业项目自由使用、修改与分发。
+- **第三方内置特效资产协议范围**：
+  - [`vendor/00GameDevs-VFX-Library/`](./vendor/00GameDevs-VFX-Library/LICENSE)：采用 **MIT License**。
+  - [`vendor/vision-pcg-vfx/`](./vendor/vision-pcg-vfx/LICENSE.txt)：该目录下的 42 款特效文件由 Vision PCG 官方导出，适用 **[Vision PCG Asset License](https://visionpcg.com/license)**（免费用于个人/商业游戏开发、修改、二次创作及免费分享，**禁止将导出特效作为独立素材或素材包收费转售**）。
+- **导出产物使用说明**：使用本工具编译或二次创作生成的 Godot 特效文件（`.tscn`、`.gdshader`、贴图及动画数据包等）可用于个人及商业游戏项目；如源自第三方内置特效，请同时遵守对应源特效资产的授权条款。
+
+---
+
+## 致谢 / Acknowledgements
+
+衷心感谢以下优秀项目与创作团队的开源贡献与资产支持：
+
+- **Vision PCG by Vision Party**（[https://visionpcg.com](https://visionpcg.com) / [https://visionparty.io](https://visionparty.io)）：本仓库内置的 42 款元素特效（涵盖火、冰、雷、水、光、暗六大元素 × 飞弹、光束、爆破、灵气、护墙、核心、聚能七大形态）均通过 Vision PCG 官方导出功能生成——*3D VFX generated with Vision PCG by Vision Party (https://visionpcg.com)*。
+- **00GameDevs-VFX-Library**（[00vchannel/00GameDevs-VFX-Library](https://github.com/00vchannel/00GameDevs-VFX-Library)，MIT License）：提供 100 款高质量 Three.js 特效与运行时基础。
+- **[Three.js](https://threejs.org/)**（MIT License）与 **[fflate](https://github.com/101arrowz/fflate)**（MIT License）。

@@ -1,0 +1,24 @@
+Vision PCG Asset License Notice
+===============================
+
+The exported Three.js VFX modules under `vendor/vision-pcg-vfx/effects/` were
+generated and exported using Vision PCG (https://visionpcg.com/vfx) by
+Vision Party (https://visionparty.io).
+
+License Scope:
+These exported VFX asset files are governed by the Vision PCG Asset License
+(https://visionpcg.com/license), NOT by this repository's Apache License 2.0:
+
+- Permitted (Free & Royalty-Free):
+  * Personal, educational, research, and portfolio use
+  * Commercial and non-commercial game development, apps, websites, videos, and client deliverables
+  * Modification, remixing, secondary creation, and integration into complete projects
+  * Free sharing, delivery, and redistribution of exported files to teams, clients, or communities
+
+- Prohibited:
+  * Standalone Resale: Selling or charging for the generated VFX files as standalone assets
+  * Asset Bundle Resale: Packaging or reselling the generated VFX files inside a commercial
+    asset pack, paid template library, or marketplace bundle
+
+Attribution:
+3D VFX generated with Vision PCG by Vision Party (https://visionpcg.com)

@@ -1,4 +1,5 @@
-import { effectIds } from '../../vendor/00GameDevs-VFX-Library/catalog.js';
+import { effectIds as gdEffectIds } from '../../vendor/00GameDevs-VFX-Library/catalog.js';
+import { effectIds as vpcgEffectIds } from '../../vendor/vision-pcg-vfx/catalog.js';
 
 // Shared by the Vite disk API and the offline library.
 export function safeSkillId(value) {
@@ -15,7 +16,7 @@ export function slugifySkillId(titleZh) {
   return `custom_${hash.toString(36)}`;
 }
 
-const sourceIds = new Set(effectIds);
+const sourceIds = new Set([...gdEffectIds, ...vpcgEffectIds]);
 const isRecord = (value) => !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 
 function isOptionValue(value, depth = 0) {
