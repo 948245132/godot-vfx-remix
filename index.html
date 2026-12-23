@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Godot VFX Remix — 模块化 VFX 编译器</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Left Sidebar: Effect Library -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-title">
+            <span class="brand-dot"></span>
+            <span>Godot VFX Remix</span>
+          </div>
+          <div class="brand-sub">VFX 转 Godot 4 · 粒子拆解重组 · 网页直译</div>
+        </div>
+
+        <div class="library-tabs" aria-label="技能库">
+          <button id="originalTab" aria-pressed="true">原版库 (<span id="originalCount">100</span>)</button>
+          <button id="savedTab" aria-pressed="false">我的技能 (<span id="savedCount">0</span>)</button>
+        </div>
+        <div class="search-wrap">
+          <input id="searchInput" type="text" placeholder="搜索特效（中文 / 英文 / ID）..." autocomplete="off" />
+        </div>
+
+        <div id="categoryBar" class="category-bar"></div>
+        <div id="effectList" class="effect-list"></div>
+        <div id="savedList" class="effect-list hidden"></div>
+      </aside>
+      <div id="sidebarResizer" class="splitter" role="separator" aria-label="调整技能库宽度"></div>
+
+      <!-- Center: Live 3D Viewport + Bottom Composer Timeline -->
+      <main class="viewport-pane">
+        <div class="viewport-header">
+          <div class="vh-left">
+            <h2 id="effectTitle">加载中...</h2>
+            <span id="effectMeta" class="badge"></span>
+            <div class="doc-mode-group" id="docModeGroup">
+              <button class="dm-btn active" data-doc="source" title="预览左侧选中的原版特效">原版特效</button>
+              <button class="dm-btn" data-doc="composition" title="预览由拆分模块自由组装的复合特效">自由组装 (<span id="compClipCount">0</span>)</button>
+            </div>
+          </div>
+          <div class="vh-right">
+            <div class="view-mode-group" id="viewModeGroup">
+              <button class="vm-btn active" data-mode="split">分屏对比 (Three | Godot 4)</button>
+              <button class="vm-btn" data-mode="three">仅 Three.js (拆解拼装)</button>
+              <button class="vm-btn" data-mode="godot">仅 Godot 4</button>
+            </div>
+            <label class="toggle-chip">
+              <input id="bloomToggle" type="checkbox" checked />
+              <span>ACES + Bloom</span>
+            </label>
+            <label class="toggle-chip">
+              <input id="gridToggle" type="checkbox" checked />
+              <span>网格</span>
+            </label>
+            <button id="resetCamBtn" class="btn-ghost" title="重置视角">重置视角</button>
+          </div>
+        </div>
+
+        <div id="viewportSplit" class="viewport-split mode-split">
+          <div id="canvasHost" class="canvas-host">
+            <div id="threeTag" class="pane-tag three-tag">Three.js 原版 (WebGL2)</div>
+            <div id="liveHud" class="live-hud"></div>
+            <div id="compositionEmpty" class="composition-empty hidden">
+              <div>
+                <strong>时间轴为空</strong>
+                <span>拖入模块，或从当前特效开始</span>
+                <button id="emptyDecomposeBtn" class="btn-primary">🧩 拆解当前特效进画布</button>
+              </div>
+            </div>
+            <div id="playerStatus" class="player-status hidden" role="status"></div>
+            <div id="canvasDropBanner" class="canvas-drop-banner hidden">松开鼠标，将粒子模块放置到 3D 场景当前位置</div>
+          </div>
+          <div id="viewportResizer" class="splitter" role="separator" aria-label="调整分屏比例"></div>
+          <div id="godotHost" class="godot-host">
+            <div id="godotTag" class="pane-tag godot-tag">Godot 4.8 实机显示器</div>
+            <div id="godotHud" class="live-hud godot-hud">等待编译同步...</div>
+            <canvas id="godotScreen" class="godot-screen"></canvas>
+          </div>
+        </div>
+
+        <div class="playback-bar">
+          <div class="pb-row">
+            <div class="pb-buttons">
+              <button id="playPauseBtn" class="btn-secondary">暂停</button>
+              <button id="hitBtn" class="btn-secondary">触发 hit()</button>
+              <button id="stopBtn" class="btn-secondary">触发 stop()</button>
+              <button id="resetBtn" class="btn-secondary">重置</button>
+            </div>
+            <div class="pb-timeline">
+              <input id="timelineSlider" type="range" min="0" max="5" step="0.01" value="0" />
+              <span id="timeLabel" class="mono">0.00s / 5.00s</span>
+            </div>
+          </div>
+          <div id="optionsRow" class="options-row">
+            <button id="saveVariantBtn" class="btn-accent" disabled>💾 另存为我的技能</button>
+            <button id="fireballRigBtn" class="btn-secondary hidden" title="使用当前参数生成持续环绕的三颗火球和跟随火星">🔥 三火球环绕</button>
+            <span id="variantStatus" role="status"></span>
+          </div>
+        </div>
+
+        <div id="timelineResizer" class="splitter horizontal hidden" role="separator" aria-label="调整时间轴高度"></div>
+        <section id="composerTimeline" class="composer-timeline hidden"></section>
+      </main>
+      <div id="rightResizer" class="splitter" role="separator" aria-label="调整右面板宽度"></div>
+
+      <!-- Right Column: Switches seamlessly between Godot 4 Compiler & Visual Module/Particle Library -->
+      <section id="compilerPane" class="compiler-pane">
+        <div class="compiler-header">
+          <div class="ch-title">
+            <span id="compilerTitleText">Godot 4.8 网页编译器</span>
+            <span id="compileStatus" class="status-pill idle">待编译</span>
+          </div>
+          <div class="compile-actions">
+            <button id="compileUndoBtn" class="btn-ghost" disabled>↶ 返回上一步</button>
+            <button id="compileRedoBtn" class="btn-ghost" disabled>↷ 重做</button>
+            <button id="compileBtn" class="btn-primary">⚡ 编译到 Godot 4</button>
+          </div>
+        </div>
+
+        <div class="compile-config">
+          <label>
+            <span>采样帧率</span>
+            <select id="cfgFps">
+              <option value="30" selected>30 FPS (平衡)</option>
+              <option value="60">60 FPS (超丝滑)</option>
+              <option value="24">24 FPS (轻量)</option>
+            </select>
+          </label>
+          <label>
+            <span>烘焙时长 (s)</span>
+            <input id="cfgDuration" type="number" min="0.5" max="12" step="0.5" value="3.0" />
+          </label>
+          <label>
+            <span>触发 hit() (s, -1关闭)</span>
+            <input id="cfgHitAt" type="number" min="-1" max="10" step="0.2" value="-1" />
+          </label>
+          <label class="wide">
+            <span>Godot 资源目录 (res://)</span>
+            <input id="cfgResBase" type="text" value="res://vfx/fire-vortex" />
+          </label>
+        </div>
+
+        <div class="export-bar">
+          <button id="downloadZipBtn" class="btn-accent" disabled>📦 下载 Godot 4 ZIP</button>
+          <button id="verifyGodotBtn" class="btn-secondary" disabled>🧪 实机 Godot 校验</button>
+          <button id="exportLocalBtn" class="btn-secondary" disabled>🚀 导出到本地目录</button>
+        </div>
+
+        <div class="compiler-tabs">
+          <button class="tab-btn active" data-tab="files">生成代码与文件</button>
+          <button class="tab-btn" data-tab="textures">提取贴图</button>
+          <button class="tab-btn" data-tab="diagnostics">节点与校验日志</button>
+        </div>
+
+        <!-- Tab 1: Generated Files & Code Viewer -->
+        <div id="tab-files" class="tab-panel active">
+          <div class="files-split">
+            <div id="fileTree" class="file-tree"></div>
+            <div id="filetreeResizer" class="splitter" role="separator" aria-label="调整文件树宽度"></div>
+            <div class="code-viewer-wrap">
+              <div class="code-toolbar">
+                <span id="activeFileName" class="mono">请先点击「编译到 Godot 4」</span>
+                <div class="code-actions">
+                  <button id="applyHotEditBtn" class="btn-accent hidden">🔥 保存并热重载 Godot 4</button>
+                  <button id="compareGlslBtn" class="btn-ghost hidden">对比原 GLSL</button>
+                  <button id="copyCodeBtn" class="btn-ghost" disabled>复制</button>
+                </div>
+              </div>
+              <div id="codeSplit" class="code-split">
+                <textarea id="codeContent" class="code-pre code-editor" spellcheck="false">点击右上角「⚡ 编译到 Godot 4」，即可在浏览器内实时拆解 Three.js 场景、转译全部 .gdshader、提取程序化贴图，并在中间右侧的内置 Godot 4.8 实机显示器中实时对比渲染效果。</textarea>
+                <pre id="glslCompareContent" class="code-pre hidden"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Extracted Textures -->
+        <div id="tab-textures" class="tab-panel">
+          <div id="textureGrid" class="texture-grid"></div>
+        </div>
+
+        <!-- Tab 3: Nodes & Godot Verification Diagnostics -->
+        <div id="tab-diagnostics" class="tab-panel">
+          <div id="diagnosticsContent" class="diagnostics-content"></div>
+        </div>
+      </section>
+
+      <!-- Right Panel Alt (Shown in "仅 Three.js" Mode): Visual Module/Particle Library + Clip Inspector -->
+      <section id="moduleLibraryPane" class="module-library-pane hidden">
+        <div id="moduleLibraryHost" class="module-library-host"></div>
+        <div id="inspectorResizer" class="splitter horizontal" role="separator" aria-label="调整片段属性高度"></div>
+        <div id="clipInspectorHost" class="clip-inspector-host"></div>
+      </section>
+    </div>
+
+    <dialog id="unsavedDialog" class="skill-dialog" aria-labelledby="unsavedTitle">
+      <form method="dialog">
+        <h3 id="unsavedTitle">当前组装技能尚未保存，是否先保存？</h3>
+        <p id="unsavedHint"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn-ghost">取消</button>
+          <button value="discard" class="btn-secondary">不保存，直接切换</button>
+          <button value="save" class="btn-primary" autofocus>保存并切换</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="skillDialog" class="skill-dialog" aria-labelledby="skillDialogTitle">
+      <form id="skillForm">
+        <h3 id="skillDialogTitle"></h3>
+        <p id="skillDialogHint"></p>
+        <label>新技能名称
+          <input id="skillName" required maxlength="100" autocomplete="off" />
+        </label>
+        <label>新英文 ID（选填）
+          <input id="skillId" pattern="[a-zA-Z0-9_\-]+" maxlength="100" autocomplete="off"
+            title="只可使用英文字母、数字、下划线和连字符" />
+        </label>
+        <div id="skillError" role="alert"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn-secondary" id="skillCancel">取消</button>
+          <button type="submit" class="btn-primary" id="skillSubmit"></button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,869 @@
+{
+  "name": "00gamedevs-vfx",
+  "version": "1.0.0",
+  "description": "100+ procedural 3D VFX for Three.js — zero textures, zero GLB models, pure MIT JavaScript modules with GPU load ratings.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://00gamedevs.com/en/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/00vchannel/00GameDevs-VFX-Library.git"
+  },
+  "bugs": {
+    "url": "https://github.com/00vchannel/00GameDevs-VFX-Library/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "preview": "node examples/serve.mjs"
+  },
+  "bin": {
+    "00gamedevs-vfx": "./cli/00gamedevs-vfx.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./catalog": {
+      "types": "./types/catalog.d.ts",
+      "import": "./catalog.js"
+    },
+    "./catalog.json": "./catalog.json",
+    "./runtime/*": "./runtime/*.js",
+    "./package.json": "./package.json",
+    "./effects/fireball": {
+      "types": "./types/effects/fireball.d.ts",
+      "import": "./effects/projectiles/fireball.js"
+    },
+    "./effects/projectiles/fireball": {
+      "types": "./types/effects/fireball.d.ts",
+      "import": "./effects/projectiles/fireball.js"
+    },
+    "./effects/plasma-bolt": {
+      "types": "./types/effects/plasma-bolt.d.ts",
+      "import": "./effects/projectiles/plasma-bolt.js"
+    },
+    "./effects/projectiles/plasma-bolt": {
+      "types": "./types/effects/plasma-bolt.d.ts",
+      "import": "./effects/projectiles/plasma-bolt.js"
+    },
+    "./effects/ice-shard": {
+      "types": "./types/effects/ice-shard.d.ts",
+      "import": "./effects/projectiles/ice-shard.js"
+    },
+    "./effects/projectiles/ice-shard": {
+      "types": "./types/effects/ice-shard.d.ts",
+      "import": "./effects/projectiles/ice-shard.js"
+    },
+    "./effects/arcane-missile": {
+      "types": "./types/effects/arcane-missile.d.ts",
+      "import": "./effects/projectiles/arcane-missile.js"
+    },
+    "./effects/projectiles/arcane-missile": {
+      "types": "./types/effects/arcane-missile.d.ts",
+      "import": "./effects/projectiles/arcane-missile.js"
+    },
+    "./effects/continuous-beam": {
+      "types": "./types/effects/continuous-beam.d.ts",
+      "import": "./effects/beams/continuous-beam.js"
+    },
+    "./effects/beams/continuous-beam": {
+      "types": "./types/effects/continuous-beam.d.ts",
+      "import": "./effects/beams/continuous-beam.js"
+    },
+    "./effects/pulse-beam": {
+      "types": "./types/effects/pulse-beam.d.ts",
+      "import": "./effects/beams/pulse-beam.js"
+    },
+    "./effects/beams/pulse-beam": {
+      "types": "./types/effects/pulse-beam.d.ts",
+      "import": "./effects/beams/pulse-beam.js"
+    },
+    "./effects/charged-beam": {
+      "types": "./types/effects/charged-beam.d.ts",
+      "import": "./effects/beams/charged-beam.js"
+    },
+    "./effects/beams/charged-beam": {
+      "types": "./types/effects/charged-beam.d.ts",
+      "import": "./effects/beams/charged-beam.js"
+    },
+    "./effects/arc-ray": {
+      "types": "./types/effects/arc-ray.d.ts",
+      "import": "./effects/beams/arc-ray.js"
+    },
+    "./effects/beams/arc-ray": {
+      "types": "./types/effects/arc-ray.d.ts",
+      "import": "./effects/beams/arc-ray.js"
+    },
+    "./effects/healing-field": {
+      "types": "./types/effects/healing-field.d.ts",
+      "import": "./effects/area/healing-field.js"
+    },
+    "./effects/area/healing-field": {
+      "types": "./types/effects/healing-field.d.ts",
+      "import": "./effects/area/healing-field.js"
+    },
+    "./effects/burning-ground": {
+      "types": "./types/effects/burning-ground.d.ts",
+      "import": "./effects/area/burning-ground.js"
+    },
+    "./effects/area/burning-ground": {
+      "types": "./types/effects/burning-ground.d.ts",
+      "import": "./effects/area/burning-ground.js"
+    },
+    "./effects/frost-field": {
+      "types": "./types/effects/frost-field.d.ts",
+      "import": "./effects/area/frost-field.js"
+    },
+    "./effects/area/frost-field": {
+      "types": "./types/effects/frost-field.d.ts",
+      "import": "./effects/area/frost-field.js"
+    },
+    "./effects/magic-barrier": {
+      "types": "./types/effects/magic-barrier.d.ts",
+      "import": "./effects/area/magic-barrier.js"
+    },
+    "./effects/area/magic-barrier": {
+      "types": "./types/effects/magic-barrier.d.ts",
+      "import": "./effects/area/magic-barrier.js"
+    },
+    "./effects/fire-explosion": {
+      "types": "./types/effects/fire-explosion.d.ts",
+      "import": "./effects/explosions/fire-explosion.js"
+    },
+    "./effects/explosions/fire-explosion": {
+      "types": "./types/effects/fire-explosion.d.ts",
+      "import": "./effects/explosions/fire-explosion.js"
+    },
+    "./effects/energy-burst": {
+      "types": "./types/effects/energy-burst.d.ts",
+      "import": "./effects/explosions/energy-burst.js"
+    },
+    "./effects/explosions/energy-burst": {
+      "types": "./types/effects/energy-burst.d.ts",
+      "import": "./effects/explosions/energy-burst.js"
+    },
+    "./effects/shockwave": {
+      "types": "./types/effects/shockwave.d.ts",
+      "import": "./effects/explosions/shockwave.js"
+    },
+    "./effects/explosions/shockwave": {
+      "types": "./types/effects/shockwave.d.ts",
+      "import": "./effects/explosions/shockwave.js"
+    },
+    "./effects/ice-shatter": {
+      "types": "./types/effects/ice-shatter.d.ts",
+      "import": "./effects/explosions/ice-shatter.js"
+    },
+    "./effects/explosions/ice-shatter": {
+      "types": "./types/effects/ice-shatter.d.ts",
+      "import": "./effects/explosions/ice-shatter.js"
+    },
+    "./effects/wind-vortex": {
+      "types": "./types/effects/wind-vortex.d.ts",
+      "import": "./effects/vortices/wind-vortex.js"
+    },
+    "./effects/vortices/wind-vortex": {
+      "types": "./types/effects/wind-vortex.d.ts",
+      "import": "./effects/vortices/wind-vortex.js"
+    },
+    "./effects/dust-devil": {
+      "types": "./types/effects/dust-devil.d.ts",
+      "import": "./effects/vortices/dust-devil.js"
+    },
+    "./effects/vortices/dust-devil": {
+      "types": "./types/effects/dust-devil.d.ts",
+      "import": "./effects/vortices/dust-devil.js"
+    },
+    "./effects/fire-vortex": {
+      "types": "./types/effects/fire-vortex.d.ts",
+      "import": "./effects/vortices/fire-vortex.js"
+    },
+    "./effects/vortices/fire-vortex": {
+      "types": "./types/effects/fire-vortex.d.ts",
+      "import": "./effects/vortices/fire-vortex.js"
+    },
+    "./effects/energy-vortex": {
+      "types": "./types/effects/energy-vortex.d.ts",
+      "import": "./effects/vortices/energy-vortex.js"
+    },
+    "./effects/vortices/energy-vortex": {
+      "types": "./types/effects/energy-vortex.d.ts",
+      "import": "./effects/vortices/energy-vortex.js"
+    },
+    "./effects/smoke-column": {
+      "types": "./types/effects/smoke-column.d.ts",
+      "import": "./effects/smoke/smoke-column.js"
+    },
+    "./effects/smoke/smoke-column": {
+      "types": "./types/effects/smoke-column.d.ts",
+      "import": "./effects/smoke/smoke-column.js"
+    },
+    "./effects/ground-fog": {
+      "types": "./types/effects/ground-fog.d.ts",
+      "import": "./effects/smoke/ground-fog.js"
+    },
+    "./effects/smoke/ground-fog": {
+      "types": "./types/effects/ground-fog.d.ts",
+      "import": "./effects/smoke/ground-fog.js"
+    },
+    "./effects/steam-jet": {
+      "types": "./types/effects/steam-jet.d.ts",
+      "import": "./effects/smoke/steam-jet.js"
+    },
+    "./effects/smoke/steam-jet": {
+      "types": "./types/effects/steam-jet.d.ts",
+      "import": "./effects/smoke/steam-jet.js"
+    },
+    "./effects/smoke-puff": {
+      "types": "./types/effects/smoke-puff.d.ts",
+      "import": "./effects/smoke/smoke-puff.js"
+    },
+    "./effects/smoke/smoke-puff": {
+      "types": "./types/effects/smoke-puff.d.ts",
+      "import": "./effects/smoke/smoke-puff.js"
+    },
+    "./effects/flame-surge": {
+      "types": "./types/effects/flame-surge.d.ts",
+      "import": "./effects/explosions/flame-surge.js"
+    },
+    "./effects/explosions/flame-surge": {
+      "types": "./types/effects/flame-surge.d.ts",
+      "import": "./effects/explosions/flame-surge.js"
+    },
+    "./effects/frost-wheel": {
+      "types": "./types/effects/frost-wheel.d.ts",
+      "import": "./effects/projectiles/frost-wheel.js"
+    },
+    "./effects/projectiles/frost-wheel": {
+      "types": "./types/effects/frost-wheel.d.ts",
+      "import": "./effects/projectiles/frost-wheel.js"
+    },
+    "./effects/arcane-matrix": {
+      "types": "./types/effects/arcane-matrix.d.ts",
+      "import": "./effects/area/arcane-matrix.js"
+    },
+    "./effects/area/arcane-matrix": {
+      "types": "./types/effects/arcane-matrix.d.ts",
+      "import": "./effects/area/arcane-matrix.js"
+    },
+    "./effects/thunder-strike": {
+      "types": "./types/effects/thunder-strike.d.ts",
+      "import": "./effects/explosions/thunder-strike.js"
+    },
+    "./effects/explosions/thunder-strike": {
+      "types": "./types/effects/thunder-strike.d.ts",
+      "import": "./effects/explosions/thunder-strike.js"
+    },
+    "./effects/radiant-beam": {
+      "types": "./types/effects/radiant-beam.d.ts",
+      "import": "./effects/beams/radiant-beam.js"
+    },
+    "./effects/beams/radiant-beam": {
+      "types": "./types/effects/radiant-beam.d.ts",
+      "import": "./effects/beams/radiant-beam.js"
+    },
+    "./effects/binding-curse": {
+      "types": "./types/effects/binding-curse.d.ts",
+      "import": "./effects/area/binding-curse.js"
+    },
+    "./effects/area/binding-curse": {
+      "types": "./types/effects/binding-curse.d.ts",
+      "import": "./effects/area/binding-curse.js"
+    },
+    "./effects/thorn-crown": {
+      "types": "./types/effects/thorn-crown.d.ts",
+      "import": "./effects/area/thorn-crown.js"
+    },
+    "./effects/area/thorn-crown": {
+      "types": "./types/effects/thorn-crown.d.ts",
+      "import": "./effects/area/thorn-crown.js"
+    },
+    "./effects/shadow-glaive": {
+      "types": "./types/effects/shadow-glaive.d.ts",
+      "import": "./effects/projectiles/shadow-glaive.js"
+    },
+    "./effects/projectiles/shadow-glaive": {
+      "types": "./types/effects/shadow-glaive.d.ts",
+      "import": "./effects/projectiles/shadow-glaive.js"
+    },
+    "./effects/tidal-surge": {
+      "types": "./types/effects/tidal-surge.d.ts",
+      "import": "./effects/explosions/tidal-surge.js"
+    },
+    "./effects/explosions/tidal-surge": {
+      "types": "./types/effects/tidal-surge.d.ts",
+      "import": "./effects/explosions/tidal-surge.js"
+    },
+    "./effects/quicksand-seal": {
+      "types": "./types/effects/quicksand-seal.d.ts",
+      "import": "./effects/area/quicksand-seal.js"
+    },
+    "./effects/area/quicksand-seal": {
+      "types": "./types/effects/quicksand-seal.d.ts",
+      "import": "./effects/area/quicksand-seal.js"
+    },
+    "./effects/astral-convergence": {
+      "types": "./types/effects/astral-convergence.d.ts",
+      "import": "./effects/explosions/astral-convergence.js"
+    },
+    "./effects/explosions/astral-convergence": {
+      "types": "./types/effects/astral-convergence.d.ts",
+      "import": "./effects/explosions/astral-convergence.js"
+    },
+    "./effects/spiral-gale": {
+      "types": "./types/effects/spiral-gale.d.ts",
+      "import": "./effects/projectiles/spiral-gale.js"
+    },
+    "./effects/projectiles/spiral-gale": {
+      "types": "./types/effects/spiral-gale.d.ts",
+      "import": "./effects/projectiles/spiral-gale.js"
+    },
+    "./effects/venom-pool": {
+      "types": "./types/effects/venom-pool.d.ts",
+      "import": "./effects/area/venom-pool.js"
+    },
+    "./effects/area/venom-pool": {
+      "types": "./types/effects/venom-pool.d.ts",
+      "import": "./effects/area/venom-pool.js"
+    },
+    "./effects/magma-fissure": {
+      "types": "./types/effects/magma-fissure.d.ts",
+      "import": "./effects/explosions/magma-fissure.js"
+    },
+    "./effects/explosions/magma-fissure": {
+      "types": "./types/effects/magma-fissure.d.ts",
+      "import": "./effects/explosions/magma-fissure.js"
+    },
+    "./effects/prism-guard": {
+      "types": "./types/effects/prism-guard.d.ts",
+      "import": "./effects/shields/prism-guard.js"
+    },
+    "./effects/shields/prism-guard": {
+      "types": "./types/effects/prism-guard.d.ts",
+      "import": "./effects/shields/prism-guard.js"
+    },
+    "./effects/prism-parry": {
+      "types": "./types/effects/prism-parry.d.ts",
+      "import": "./effects/shields/prism-parry.js"
+    },
+    "./effects/shields/prism-parry": {
+      "types": "./types/effects/prism-parry.d.ts",
+      "import": "./effects/shields/prism-parry.js"
+    },
+    "./effects/astral-gate": {
+      "types": "./types/effects/astral-gate.d.ts",
+      "import": "./effects/portals/astral-gate.js"
+    },
+    "./effects/portals/astral-gate": {
+      "types": "./types/effects/astral-gate.d.ts",
+      "import": "./effects/portals/astral-gate.js"
+    },
+    "./effects/soul-siphon": {
+      "types": "./types/effects/soul-siphon.d.ts",
+      "import": "./effects/beams/soul-siphon.js"
+    },
+    "./effects/beams/soul-siphon": {
+      "types": "./types/effects/soul-siphon.d.ts",
+      "import": "./effects/beams/soul-siphon.js"
+    },
+    "./effects/revival-bloom": {
+      "types": "./types/effects/revival-bloom.d.ts",
+      "import": "./effects/explosions/revival-bloom.js"
+    },
+    "./effects/explosions/revival-bloom": {
+      "types": "./types/effects/revival-bloom.d.ts",
+      "import": "./effects/explosions/revival-bloom.js"
+    },
+    "./effects/frost-lance-rain": {
+      "types": "./types/effects/frost-lance-rain.d.ts",
+      "import": "./effects/explosions/frost-lance-rain.js"
+    },
+    "./effects/explosions/frost-lance-rain": {
+      "types": "./types/effects/frost-lance-rain.d.ts",
+      "import": "./effects/explosions/frost-lance-rain.js"
+    },
+    "./effects/venom-stream": {
+      "types": "./types/effects/venom-stream.d.ts",
+      "import": "./effects/beams/venom-stream.js"
+    },
+    "./effects/beams/venom-stream": {
+      "types": "./types/effects/venom-stream.d.ts",
+      "import": "./effects/beams/venom-stream.js"
+    },
+    "./effects/painterly-grass": {
+      "types": "./types/effects/painterly-grass.d.ts",
+      "import": "./effects/environment/painterly-grass.js"
+    },
+    "./effects/environment/painterly-grass": {
+      "types": "./types/effects/painterly-grass.d.ts",
+      "import": "./effects/environment/painterly-grass.js"
+    },
+    "./effects/dimensional-rend": {
+      "types": "./types/effects/dimensional-rend.d.ts",
+      "import": "./effects/area/dimensional-rend.js"
+    },
+    "./effects/area/dimensional-rend": {
+      "types": "./types/effects/dimensional-rend.d.ts",
+      "import": "./effects/area/dimensional-rend.js"
+    },
+    "./effects/black-hole": {
+      "types": "./types/effects/black-hole.d.ts",
+      "import": "./effects/area/black-hole.js"
+    },
+    "./effects/area/black-hole": {
+      "types": "./types/effects/black-hole.d.ts",
+      "import": "./effects/area/black-hole.js"
+    },
+    "./effects/azure-sweep": {
+      "types": "./types/effects/azure-sweep.d.ts",
+      "import": "./effects/area/azure-sweep.js"
+    },
+    "./effects/area/azure-sweep": {
+      "types": "./types/effects/azure-sweep.d.ts",
+      "import": "./effects/area/azure-sweep.js"
+    },
+    "./effects/weapon-smear": {
+      "types": "./types/effects/weapon-smear.d.ts",
+      "import": "./effects/area/weapon-smear.js"
+    },
+    "./effects/area/weapon-smear": {
+      "types": "./types/effects/weapon-smear.d.ts",
+      "import": "./effects/area/weapon-smear.js"
+    },
+    "./effects/spatial-sweep": {
+      "types": "./types/effects/spatial-sweep.d.ts",
+      "import": "./effects/area/spatial-sweep.js"
+    },
+    "./effects/area/spatial-sweep": {
+      "types": "./types/effects/spatial-sweep.d.ts",
+      "import": "./effects/area/spatial-sweep.js"
+    },
+    "./effects/spatial-smear": {
+      "types": "./types/effects/spatial-smear.d.ts",
+      "import": "./effects/area/spatial-smear.js"
+    },
+    "./effects/area/spatial-smear": {
+      "types": "./types/effects/spatial-smear.d.ts",
+      "import": "./effects/area/spatial-smear.js"
+    },
+    "./effects/darkchain-detonation": {
+      "types": "./types/effects/darkchain-detonation.d.ts",
+      "import": "./effects/area/darkchain-detonation.js"
+    },
+    "./effects/area/darkchain-detonation": {
+      "types": "./types/effects/darkchain-detonation.d.ts",
+      "import": "./effects/area/darkchain-detonation.js"
+    },
+    "./effects/electric-magic-arrow-strike": {
+      "types": "./types/effects/electric-magic-arrow-strike.d.ts",
+      "import": "./effects/projectiles/electric-magic-arrow-strike.js"
+    },
+    "./effects/projectiles/electric-magic-arrow-strike": {
+      "types": "./types/effects/electric-magic-arrow-strike.d.ts",
+      "import": "./effects/projectiles/electric-magic-arrow-strike.js"
+    },
+    "./effects/golden-chain-rain": {
+      "types": "./types/effects/golden-chain-rain.d.ts",
+      "import": "./effects/area/golden-chain-rain.js"
+    },
+    "./effects/area/golden-chain-rain": {
+      "types": "./types/effects/golden-chain-rain.d.ts",
+      "import": "./effects/area/golden-chain-rain.js"
+    },
+    "./effects/billowing-airburst": {
+      "types": "./types/effects/billowing-airburst.d.ts",
+      "import": "./effects/explosions/billowing-airburst.js"
+    },
+    "./effects/explosions/billowing-airburst": {
+      "types": "./types/effects/billowing-airburst.d.ts",
+      "import": "./effects/explosions/billowing-airburst.js"
+    },
+    "./effects/spell-indicator-circle": {
+      "types": "./types/effects/spell-indicator-circle.d.ts",
+      "import": "./effects/area/spell-indicator-circle.js"
+    },
+    "./effects/area/spell-indicator-circle": {
+      "types": "./types/effects/spell-indicator-circle.d.ts",
+      "import": "./effects/area/spell-indicator-circle.js"
+    },
+    "./effects/spell-indicator-sector": {
+      "types": "./types/effects/spell-indicator-sector.d.ts",
+      "import": "./effects/area/spell-indicator-sector.js"
+    },
+    "./effects/area/spell-indicator-sector": {
+      "types": "./types/effects/spell-indicator-sector.d.ts",
+      "import": "./effects/area/spell-indicator-sector.js"
+    },
+    "./effects/spell-indicator-rectangle": {
+      "types": "./types/effects/spell-indicator-rectangle.d.ts",
+      "import": "./effects/area/spell-indicator-rectangle.js"
+    },
+    "./effects/area/spell-indicator-rectangle": {
+      "types": "./types/effects/spell-indicator-rectangle.d.ts",
+      "import": "./effects/area/spell-indicator-rectangle.js"
+    },
+    "./effects/sacred-relic-descent": {
+      "types": "./types/effects/sacred-relic-descent.d.ts",
+      "import": "./effects/area/sacred-relic-descent.js"
+    },
+    "./effects/area/sacred-relic-descent": {
+      "types": "./types/effects/sacred-relic-descent.d.ts",
+      "import": "./effects/area/sacred-relic-descent.js"
+    },
+    "./effects/impact-frame": {
+      "types": "./types/effects/impact-frame.d.ts",
+      "import": "./effects/screen/impact-frame.js"
+    },
+    "./effects/screen/impact-frame": {
+      "types": "./types/effects/impact-frame.d.ts",
+      "import": "./effects/screen/impact-frame.js"
+    },
+    "./effects/verdant-restoration": {
+      "types": "./types/effects/verdant-restoration.d.ts",
+      "import": "./effects/area/verdant-restoration.js"
+    },
+    "./effects/area/verdant-restoration": {
+      "types": "./types/effects/verdant-restoration.d.ts",
+      "import": "./effects/area/verdant-restoration.js"
+    },
+    "./effects/aegis-weave": {
+      "types": "./types/effects/aegis-weave.d.ts",
+      "import": "./effects/shields/aegis-weave.js"
+    },
+    "./effects/shields/aegis-weave": {
+      "types": "./types/effects/aegis-weave.d.ts",
+      "import": "./effects/shields/aegis-weave.js"
+    },
+    "./effects/sustained-arc": {
+      "types": "./types/effects/sustained-arc.d.ts",
+      "import": "./effects/beams/sustained-arc.js"
+    },
+    "./effects/beams/sustained-arc": {
+      "types": "./types/effects/sustained-arc.d.ts",
+      "import": "./effects/beams/sustained-arc.js"
+    },
+    "./effects/starblade-cataclysm": {
+      "types": "./types/effects/starblade-cataclysm.d.ts",
+      "import": "./effects/beams/starblade-cataclysm.js"
+    },
+    "./effects/beams/starblade-cataclysm": {
+      "types": "./types/effects/starblade-cataclysm.d.ts",
+      "import": "./effects/beams/starblade-cataclysm.js"
+    },
+    "./effects/starblade-explosion": {
+      "types": "./types/effects/starblade-explosion.d.ts",
+      "import": "./effects/explosions/starblade-explosion.js"
+    },
+    "./effects/explosions/starblade-explosion": {
+      "types": "./types/effects/starblade-explosion.d.ts",
+      "import": "./effects/explosions/starblade-explosion.js"
+    },
+    "./effects/interactive-ground-fog": {
+      "types": "./types/effects/interactive-ground-fog.d.ts",
+      "import": "./effects/smoke/interactive-ground-fog.js"
+    },
+    "./effects/smoke/interactive-ground-fog": {
+      "types": "./types/effects/interactive-ground-fog.d.ts",
+      "import": "./effects/smoke/interactive-ground-fog.js"
+    },
+    "./effects/rolling-fireburst": {
+      "types": "./types/effects/rolling-fireburst.d.ts",
+      "import": "./effects/explosions/rolling-fireburst.js"
+    },
+    "./effects/explosions/rolling-fireburst": {
+      "types": "./types/effects/rolling-fireburst.d.ts",
+      "import": "./effects/explosions/rolling-fireburst.js"
+    },
+    "./effects/comic-ink-arcs": {
+      "types": "./types/effects/comic-ink-arcs.d.ts",
+      "import": "./effects/explosions/comic-ink-arcs.js"
+    },
+    "./effects/explosions/comic-ink-arcs": {
+      "types": "./types/effects/comic-ink-arcs.d.ts",
+      "import": "./effects/explosions/comic-ink-arcs.js"
+    },
+    "./effects/ice-lance-study": {
+      "types": "./types/effects/ice-lance-study.d.ts",
+      "import": "./effects/projectiles/ice-lance-study.js"
+    },
+    "./effects/projectiles/ice-lance-study": {
+      "types": "./types/effects/ice-lance-study.d.ts",
+      "import": "./effects/projectiles/ice-lance-study.js"
+    },
+    "./effects/ice-shield-study": {
+      "types": "./types/effects/ice-shield-study.d.ts",
+      "import": "./effects/shields/ice-shield-study.js"
+    },
+    "./effects/shields/ice-shield-study": {
+      "types": "./types/effects/ice-shield-study.d.ts",
+      "import": "./effects/shields/ice-shield-study.js"
+    },
+    "./effects/ground-freeze-study": {
+      "types": "./types/effects/ground-freeze-study.d.ts",
+      "import": "./effects/area/ground-freeze-study.js"
+    },
+    "./effects/area/ground-freeze-study": {
+      "types": "./types/effects/ground-freeze-study.d.ts",
+      "import": "./effects/area/ground-freeze-study.js"
+    },
+    "./effects/anime-flame-shield": {
+      "types": "./types/effects/anime-flame-shield.d.ts",
+      "import": "./effects/beams/anime-flame-shield.js"
+    },
+    "./effects/beams/anime-flame-shield": {
+      "types": "./types/effects/anime-flame-shield.d.ts",
+      "import": "./effects/beams/anime-flame-shield.js"
+    },
+    "./effects/ice-pillar-skill": {
+      "types": "./types/effects/ice-pillar-skill.d.ts",
+      "import": "./effects/area/ice-pillar-skill.js"
+    },
+    "./effects/area/ice-pillar-skill": {
+      "types": "./types/effects/ice-pillar-skill.d.ts",
+      "import": "./effects/area/ice-pillar-skill.js"
+    },
+    "./effects/arcane-arrow-rain": {
+      "types": "./types/effects/arcane-arrow-rain.d.ts",
+      "import": "./effects/area/arcane-arrow-rain.js"
+    },
+    "./effects/area/arcane-arrow-rain": {
+      "types": "./types/effects/arcane-arrow-rain.d.ts",
+      "import": "./effects/area/arcane-arrow-rain.js"
+    },
+    "./effects/celestial-arrow-rain": {
+      "types": "./types/effects/celestial-arrow-rain.d.ts",
+      "import": "./effects/area/celestial-arrow-rain.js"
+    },
+    "./effects/area/celestial-arrow-rain": {
+      "types": "./types/effects/celestial-arrow-rain.d.ts",
+      "import": "./effects/area/celestial-arrow-rain.js"
+    },
+    "./effects/hellfire-pillar": {
+      "types": "./types/effects/hellfire-pillar.d.ts",
+      "import": "./effects/area/hellfire-pillar.js"
+    },
+    "./effects/area/hellfire-pillar": {
+      "types": "./types/effects/hellfire-pillar.d.ts",
+      "import": "./effects/area/hellfire-pillar.js"
+    },
+    "./effects/energy-sword-wave": {
+      "types": "./types/effects/energy-sword-wave.d.ts",
+      "import": "./effects/area/energy-sword-wave.js"
+    },
+    "./effects/area/energy-sword-wave": {
+      "types": "./types/effects/energy-sword-wave.d.ts",
+      "import": "./effects/area/energy-sword-wave.js"
+    },
+    "./effects/meteor-strike": {
+      "types": "./types/effects/meteor-strike.d.ts",
+      "import": "./effects/area/meteor-strike.js"
+    },
+    "./effects/area/meteor-strike": {
+      "types": "./types/effects/meteor-strike.d.ts",
+      "import": "./effects/area/meteor-strike.js"
+    },
+    "./effects/dark-pillar-burst": {
+      "types": "./types/effects/dark-pillar-burst.d.ts",
+      "import": "./effects/area/dark-pillar-burst.js"
+    },
+    "./effects/area/dark-pillar-burst": {
+      "types": "./types/effects/dark-pillar-burst.d.ts",
+      "import": "./effects/area/dark-pillar-burst.js"
+    },
+    "./effects/flame-magic-bolt": {
+      "types": "./types/effects/flame-magic-bolt.d.ts",
+      "import": "./effects/projectiles/flame-magic-bolt.js"
+    },
+    "./effects/projectiles/flame-magic-bolt": {
+      "types": "./types/effects/flame-magic-bolt.d.ts",
+      "import": "./effects/projectiles/flame-magic-bolt.js"
+    },
+    "./effects/lightning-fire-tornado": {
+      "types": "./types/effects/lightning-fire-tornado.d.ts",
+      "import": "./effects/area/lightning-fire-tornado.js"
+    },
+    "./effects/area/lightning-fire-tornado": {
+      "types": "./types/effects/lightning-fire-tornado.d.ts",
+      "import": "./effects/area/lightning-fire-tornado.js"
+    },
+    "./effects/thousand-slashes": {
+      "types": "./types/effects/thousand-slashes.d.ts",
+      "import": "./effects/area/thousand-slashes.js"
+    },
+    "./effects/area/thousand-slashes": {
+      "types": "./types/effects/thousand-slashes.d.ts",
+      "import": "./effects/area/thousand-slashes.js"
+    },
+    "./effects/dark-lightning": {
+      "types": "./types/effects/dark-lightning.d.ts",
+      "import": "./effects/area/dark-lightning.js"
+    },
+    "./effects/area/dark-lightning": {
+      "types": "./types/effects/dark-lightning.d.ts",
+      "import": "./effects/area/dark-lightning.js"
+    },
+    "./effects/energy-blade-flying-slash": {
+      "types": "./types/effects/energy-blade-flying-slash.d.ts",
+      "import": "./effects/area/energy-blade-flying-slash.js"
+    },
+    "./effects/area/energy-blade-flying-slash": {
+      "types": "./types/effects/energy-blade-flying-slash.d.ts",
+      "import": "./effects/area/energy-blade-flying-slash.js"
+    },
+    "./effects/hyperdimensional-meteor-arrow": {
+      "types": "./types/effects/hyperdimensional-meteor-arrow.d.ts",
+      "import": "./effects/area/hyperdimensional-meteor-arrow.js"
+    },
+    "./effects/area/hyperdimensional-meteor-arrow": {
+      "types": "./types/effects/hyperdimensional-meteor-arrow.d.ts",
+      "import": "./effects/area/hyperdimensional-meteor-arrow.js"
+    },
+    "./effects/doomsday-meteor": {
+      "types": "./types/effects/doomsday-meteor.d.ts",
+      "import": "./effects/area/doomsday-meteor.js"
+    },
+    "./effects/area/doomsday-meteor": {
+      "types": "./types/effects/doomsday-meteor.d.ts",
+      "import": "./effects/area/doomsday-meteor.js"
+    },
+    "./effects/fire-god-sword": {
+      "types": "./types/effects/fire-god-sword.d.ts",
+      "import": "./effects/area/fire-god-sword.js"
+    },
+    "./effects/area/fire-god-sword": {
+      "types": "./types/effects/fire-god-sword.d.ts",
+      "import": "./effects/area/fire-god-sword.js"
+    },
+    "./effects/dark-gravity-sphere": {
+      "types": "./types/effects/dark-gravity-sphere.d.ts",
+      "import": "./effects/area/dark-gravity-sphere.js"
+    },
+    "./effects/area/dark-gravity-sphere": {
+      "types": "./types/effects/dark-gravity-sphere.d.ts",
+      "import": "./effects/area/dark-gravity-sphere.js"
+    },
+    "./effects/dark-annihilation-beam": {
+      "types": "./types/effects/dark-annihilation-beam.d.ts",
+      "import": "./effects/beams/dark-annihilation-beam.js"
+    },
+    "./effects/beams/dark-annihilation-beam": {
+      "types": "./types/effects/dark-annihilation-beam.d.ts",
+      "import": "./effects/beams/dark-annihilation-beam.js"
+    },
+    "./effects/colorful-big-explosion": {
+      "types": "./types/effects/colorful-big-explosion.d.ts",
+      "import": "./effects/area/colorful-big-explosion.js"
+    },
+    "./effects/area/colorful-big-explosion": {
+      "types": "./types/effects/colorful-big-explosion.d.ts",
+      "import": "./effects/area/colorful-big-explosion.js"
+    },
+    "./effects/fireworks-bloom": {
+      "types": "./types/effects/fireworks-bloom.d.ts",
+      "import": "./effects/explosions/fireworks-bloom.js"
+    },
+    "./effects/explosions/fireworks-bloom": {
+      "types": "./types/effects/fireworks-bloom.d.ts",
+      "import": "./effects/explosions/fireworks-bloom.js"
+    },
+    "./effects/thunderstorm": {
+      "types": "./types/effects/thunderstorm.d.ts",
+      "import": "./effects/area/thunderstorm.js"
+    },
+    "./effects/area/thunderstorm": {
+      "types": "./types/effects/thunderstorm.d.ts",
+      "import": "./effects/area/thunderstorm.js"
+    },
+    "./effects/five-thunder-lances": {
+      "types": "./types/effects/five-thunder-lances.d.ts",
+      "import": "./effects/area/five-thunder-lances.js"
+    },
+    "./effects/area/five-thunder-lances": {
+      "types": "./types/effects/five-thunder-lances.d.ts",
+      "import": "./effects/area/five-thunder-lances.js"
+    },
+    "./effects/rainbow-black-hole": {
+      "types": "./types/effects/rainbow-black-hole.d.ts",
+      "import": "./effects/area/rainbow-black-hole.js"
+    },
+    "./effects/area/rainbow-black-hole": {
+      "types": "./types/effects/rainbow-black-hole.d.ts",
+      "import": "./effects/area/rainbow-black-hole.js"
+    },
+    "./effects/watercolor-rose": {
+      "types": "./types/effects/watercolor-rose.d.ts",
+      "import": "./effects/area/watercolor-rose.js"
+    },
+    "./effects/area/watercolor-rose": {
+      "types": "./types/effects/watercolor-rose.d.ts",
+      "import": "./effects/area/watercolor-rose.js"
+    },
+    "./effects/stellar-explosion": {
+      "types": "./types/effects/stellar-explosion.d.ts",
+      "import": "./effects/explosions/stellar-explosion.js"
+    },
+    "./effects/explosions/stellar-explosion": {
+      "types": "./types/effects/stellar-explosion.d.ts",
+      "import": "./effects/explosions/stellar-explosion.js"
+    },
+    "./effects/impact-frame-2": {
+      "types": "./types/effects/impact-frame-2.d.ts",
+      "import": "./effects/screen/impact-frame-2.js"
+    },
+    "./effects/screen/impact-frame-2": {
+      "types": "./types/effects/impact-frame-2.d.ts",
+      "import": "./effects/screen/impact-frame-2.js"
+    },
+    "./effects/rainbow-flame": {
+      "types": "./types/effects/rainbow-flame.d.ts",
+      "import": "./effects/area/rainbow-flame.js"
+    },
+    "./effects/area/rainbow-flame": {
+      "types": "./types/effects/rainbow-flame.d.ts",
+      "import": "./effects/area/rainbow-flame.js"
+    },
+    "./effects/precision-sword-rain": {
+      "types": "./types/effects/precision-sword-rain.d.ts",
+      "import": "./effects/area/precision-sword-rain.js"
+    },
+    "./effects/area/precision-sword-rain": {
+      "types": "./types/effects/precision-sword-rain.d.ts",
+      "import": "./effects/area/precision-sword-rain.js"
+    }
+  },
+  "files": [
+    "cli",
+    "effects",
+    "runtime",
+    "types",
+    "examples",
+    "docs",
+    "index.js",
+    "catalog.js",
+    "catalog.json",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "three": ">=0.186.0"
+  },
+  "keywords": [
+    "threejs",
+    "three",
+    "vfx",
+    "webgl",
+    "webgl2",
+    "shaders",
+    "glsl",
+    "particles",
+    "gamedev",
+    "procedural",
+    "react-three-fiber",
+    "web-games",
+    "mit"
+  ]
+}

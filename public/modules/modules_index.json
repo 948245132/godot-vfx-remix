@@ -1,0 +1,3459 @@
+{
+  "schema": "vfx-module-index-v1",
+  "count": 119,
+  "modules": [
+    {
+      "id": "fire-vortex.00_instanced_buffer_mesh_0",
+      "contentHash": "e7d706fa0bb1",
+      "sourceEffectId": "fire-vortex",
+      "sourceTitleZh": "捲焰風旋",
+      "titleZh": "旋卷火星粒子群",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 402,
+      "bundleGzKB": 6.2,
+      "baseUrl": "/modules/fire-vortex/00_instanced_buffer_mesh_0",
+      "thumbUrl": "/modules/fire-vortex/00_instanced_buffer_mesh_0/thumb.webp",
+      "moduleUrl": "/modules/fire-vortex/00_instanced_buffer_mesh_0/module.json",
+      "bundleUrl": "/modules/fire-vortex/00_instanced_buffer_mesh_0/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "fire-vortex.01_vortex_column",
+      "contentHash": "64c2b7a7f0b7",
+      "sourceEffectId": "fire-vortex",
+      "sourceTitleZh": "捲焰風旋",
+      "titleZh": "螺旋火焰风柱",
+      "role": "vortex",
+      "roleZh": "旋涡",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 3234,
+      "instanceCount": 0,
+      "bundleGzKB": 22.3,
+      "baseUrl": "/modules/fire-vortex/01_vortex_column",
+      "thumbUrl": "/modules/fire-vortex/01_vortex_column/thumb.webp",
+      "moduleUrl": "/modules/fire-vortex/01_vortex_column/module.json",
+      "bundleUrl": "/modules/fire-vortex/01_vortex_column/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "fire-vortex.02_instanced_buffer_mesh_2",
+      "contentHash": "604ec969cf28",
+      "sourceEffectId": "fire-vortex",
+      "sourceTitleZh": "捲焰風旋",
+      "titleZh": "底部卷尘烟雾",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 82,
+      "bundleGzKB": 1.7,
+      "baseUrl": "/modules/fire-vortex/02_instanced_buffer_mesh_2",
+      "thumbUrl": "/modules/fire-vortex/02_instanced_buffer_mesh_2/thumb.webp",
+      "moduleUrl": "/modules/fire-vortex/02_instanced_buffer_mesh_2/module.json",
+      "bundleUrl": "/modules/fire-vortex/02_instanced_buffer_mesh_2/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 0.9967,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "fire-vortex.03_instanced_buffer_mesh_3",
+      "contentHash": "f9053e99dce3",
+      "sourceEffectId": "fire-vortex",
+      "sourceTitleZh": "捲焰風旋",
+      "titleZh": "飞散烈焰碎屑",
+      "role": "debris",
+      "roleZh": "碎片/晶石",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 28,
+      "bundleGzKB": 1,
+      "baseUrl": "/modules/fire-vortex/03_instanced_buffer_mesh_3",
+      "thumbUrl": "/modules/fire-vortex/03_instanced_buffer_mesh_3/thumb.webp",
+      "moduleUrl": "/modules/fire-vortex/03_instanced_buffer_mesh_3/module.json",
+      "bundleUrl": "/modules/fire-vortex/03_instanced_buffer_mesh_3/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "fire-vortex.04_mesh_4",
+      "contentHash": "280734fa88c4",
+      "sourceEffectId": "fire-vortex",
+      "sourceTitleZh": "捲焰風旋",
+      "titleZh": "捲焰·平面光晕",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.6,
+      "baseUrl": "/modules/fire-vortex/04_mesh_4",
+      "thumbUrl": "/modules/fire-vortex/04_mesh_4/thumb.webp",
+      "moduleUrl": "/modules/fire-vortex/04_mesh_4/module.json",
+      "bundleUrl": "/modules/fire-vortex/04_mesh_4/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 0.9948,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "ice-shard.00_castFrostSigil",
+      "contentHash": "96c01344a3ee",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "霜雪召唤法阵",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 13,
+      "instanceCount": 0,
+      "bundleGzKB": 1,
+      "baseUrl": "/modules/ice-shard/00_castFrostSigil",
+      "thumbUrl": "/modules/ice-shard/00_castFrostSigil/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/00_castFrostSigil/module.json",
+      "bundleUrl": "/modules/ice-shard/00_castFrostSigil/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        8,
+        360
+      ]
+    },
+    {
+      "id": "ice-shard.01_heroCrystalLance",
+      "contentHash": "3f7e161586f0",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "主冰晶长矛",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 1062,
+      "instanceCount": 0,
+      "bundleGzKB": 9.3,
+      "baseUrl": "/modules/ice-shard/01_heroCrystalLance",
+      "thumbUrl": "/modules/ice-shard/01_heroCrystalLance/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/01_heroCrystalLance/module.json",
+      "bundleUrl": "/modules/ice-shard/01_heroCrystalLance/data.bin.gz",
+      "bestTime": 1.96,
+      "coverage": 1,
+      "activeRangeTicks": [
+        24,
+        520
+      ]
+    },
+    {
+      "id": "ice-shard.02_impactCrystalBloom",
+      "contentHash": "12c9e73b6b4a",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "冰爆晶簇绽放",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2592,
+      "instanceCount": 0,
+      "bundleGzKB": 21.4,
+      "baseUrl": "/modules/ice-shard/02_impactCrystalBloom",
+      "thumbUrl": "/modules/ice-shard/02_impactCrystalBloom/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/02_impactCrystalBloom/module.json",
+      "bundleUrl": "/modules/ice-shard/02_impactCrystalBloom/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "ice-shard.03_groundRimeWake",
+      "contentHash": "569d40356e9d",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "地面霜冻尾迹",
+      "role": "crack",
+      "roleZh": "地面裂纹",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 17,
+      "instanceCount": 0,
+      "bundleGzKB": 1.1,
+      "baseUrl": "/modules/ice-shard/03_groundRimeWake",
+      "thumbUrl": "/modules/ice-shard/03_groundRimeWake/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/03_groundRimeWake/module.json",
+      "bundleUrl": "/modules/ice-shard/03_groundRimeWake/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.9935,
+      "activeRangeTicks": [
+        24,
+        672
+      ]
+    },
+    {
+      "id": "ice-shard.04_cryoVaporPlumes",
+      "contentHash": "a726982405f7",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "寒气白雾团",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 34,
+      "bundleGzKB": 3.3,
+      "baseUrl": "/modules/ice-shard/04_cryoVaporPlumes",
+      "thumbUrl": "/modules/ice-shard/04_cryoVaporPlumes/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/04_cryoVaporPlumes/module.json",
+      "bundleUrl": "/modules/ice-shard/04_cryoVaporPlumes/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.9935,
+      "activeRangeTicks": [
+        208,
+        672
+      ]
+    },
+    {
+      "id": "ice-shard.05_trailingIceChips",
+      "contentHash": "b7fcca6b9130",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "尾随碎冰屑",
+      "role": "debris",
+      "roleZh": "碎片/晶石",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 72,
+      "instanceCount": 112,
+      "bundleGzKB": 10.6,
+      "baseUrl": "/modules/ice-shard/05_trailingIceChips",
+      "thumbUrl": "/modules/ice-shard/05_trailingIceChips/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/05_trailingIceChips/module.json",
+      "bundleUrl": "/modules/ice-shard/05_trailingIceChips/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        208,
+        672
+      ]
+    },
+    {
+      "id": "ice-shard.06_chargeConvergenceStreams",
+      "contentHash": "f95cfaf07b3d",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "蓄力汇聚冰流",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2155,
+      "instanceCount": 0,
+      "bundleGzKB": 19.2,
+      "baseUrl": "/modules/ice-shard/06_chargeConvergenceStreams",
+      "thumbUrl": "/modules/ice-shard/06_chargeConvergenceStreams/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/06_chargeConvergenceStreams/module.json",
+      "bundleUrl": "/modules/ice-shard/06_chargeConvergenceStreams/data.bin.gz",
+      "bestTime": 1.96,
+      "coverage": 0.9808,
+      "activeRangeTicks": [
+        8,
+        672
+      ]
+    },
+    {
+      "id": "ice-shard.07_snowflakeGlitterDust",
+      "contentHash": "3c10e4812b5d",
+      "sourceEffectId": "ice-shard",
+      "sourceTitleZh": "霜晶飛矢",
+      "titleZh": "雪花星尘粒子",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "ice"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 218,
+      "bundleGzKB": 15.2,
+      "baseUrl": "/modules/ice-shard/07_snowflakeGlitterDust",
+      "thumbUrl": "/modules/ice-shard/07_snowflakeGlitterDust/thumb.webp",
+      "moduleUrl": "/modules/ice-shard/07_snowflakeGlitterDust/module.json",
+      "bundleUrl": "/modules/ice-shard/07_snowflakeGlitterDust/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.9948,
+      "activeRangeTicks": [
+        8,
+        672
+      ]
+    },
+    {
+      "id": "aegis-weave.00_tag_shield_____",
+      "contentHash": "3b9dcaea10bb",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "透明護膜",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2665,
+      "instanceCount": 0,
+      "bundleGzKB": 42.7,
+      "baseUrl": "/modules/aegis-weave/00_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/00_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/00_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/00_tag_shield_____/data.bin.gz",
+      "bestTime": 1.75,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.01_tag_shield_____",
+      "contentHash": "7ce38a50a0c3",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "結構弧線",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 388,
+      "instanceCount": 0,
+      "bundleGzKB": 7.5,
+      "baseUrl": "/modules/aegis-weave/01_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/01_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/01_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/01_tag_shield_____/data.bin.gz",
+      "bestTime": 0.7,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.02_tag_shield_____",
+      "contentHash": "4f18af803947",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "六角網格",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 14,
+      "bundleGzKB": 3.5,
+      "baseUrl": "/modules/aegis-weave/02_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/02_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/02_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/02_tag_shield_____/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.03_tag_shield_____",
+      "contentHash": "86cb05d404c9",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "守護符印",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 5,
+      "bundleGzKB": 3.4,
+      "baseUrl": "/modules/aegis-weave/03_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/03_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/03_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/03_tag_shield_____/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.04_tag_shield_____",
+      "contentHash": "eaff825bc7d7",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "表面波紋",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 196,
+      "instanceCount": 0,
+      "bundleGzKB": 154.6,
+      "baseUrl": "/modules/aegis-weave/04_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/04_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/04_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/04_tag_shield_____/data.bin.gz",
+      "bestTime": 1.4,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.05_tag_shield_____",
+      "contentHash": "dad2535e0ab9",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "掠射閃芒",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 4,
+      "bundleGzKB": 5.1,
+      "baseUrl": "/modules/aegis-weave/05_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/05_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/05_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/05_tag_shield_____/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.06_tag_shield_____",
+      "contentHash": "e2e857fe343e",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "底座封印",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 98,
+      "instanceCount": 0,
+      "bundleGzKB": 1.5,
+      "baseUrl": "/modules/aegis-weave/06_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/06_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/06_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/06_tag_shield_____/data.bin.gz",
+      "bestTime": 0.7,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.07_tag_shield_____",
+      "contentHash": "49e849095ef8",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "衛星菱晶",
+      "role": "debris",
+      "roleZh": "碎片/晶石",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 4,
+      "vertexCount": 96,
+      "instanceCount": 0,
+      "bundleGzKB": 8.3,
+      "baseUrl": "/modules/aegis-weave/07_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/07_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/07_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/07_tag_shield_____/data.bin.gz",
+      "bestTime": 1.75,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.08_tag_shield_____",
+      "contentHash": "a2bea6b41e3e",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "修復縫線",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 686,
+      "instanceCount": 0,
+      "bundleGzKB": 14.8,
+      "baseUrl": "/modules/aegis-weave/08_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/08_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/08_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/08_tag_shield_____/data.bin.gz",
+      "bestTime": 2.1,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.09_tag_shield_____",
+      "contentHash": "94c7d53c95ff",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "掃描薄片",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.5,
+      "baseUrl": "/modules/aegis-weave/09_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/09_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/09_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/09_tag_shield_____/data.bin.gz",
+      "bestTime": 1.75,
+      "coverage": 0.9993,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.10_tag_shield_____",
+      "contentHash": "b6e9b35ccee3",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "局部甲片",
+      "role": "shield",
+      "roleZh": "护盾",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 7,
+      "bundleGzKB": 2.6,
+      "baseUrl": "/modules/aegis-weave/10_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/10_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/10_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/10_tag_shield_____/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.11_tag_shield_____",
+      "contentHash": "c8316695be14",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "邊界刻度",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 1568,
+      "instanceCount": 0,
+      "bundleGzKB": 1134.7,
+      "baseUrl": "/modules/aegis-weave/11_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/11_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/11_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/11_tag_shield_____/data.bin.gz",
+      "bestTime": 0.7,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.12_tag_shield_____",
+      "contentHash": "76529d5d0ae9",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "錨定牽線",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 392,
+      "instanceCount": 0,
+      "bundleGzKB": 8,
+      "baseUrl": "/modules/aegis-weave/12_tag_shield_____",
+      "thumbUrl": "/modules/aegis-weave/12_tag_shield_____/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/12_tag_shield_____/module.json",
+      "bundleUrl": "/modules/aegis-weave/12_tag_shield_____/data.bin.gz",
+      "bestTime": 0.7,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "aegis-weave.13_tag_shield______",
+      "contentHash": "280b69aa80c5",
+      "sourceEffectId": "aegis-weave",
+      "sourceTitleZh": "織光護盾",
+      "titleZh": "地面折光紋",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "arcane"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 294,
+      "instanceCount": 0,
+      "bundleGzKB": 242.2,
+      "baseUrl": "/modules/aegis-weave/13_tag_shield______",
+      "thumbUrl": "/modules/aegis-weave/13_tag_shield______/thumb.webp",
+      "moduleUrl": "/modules/aegis-weave/13_tag_shield______/module.json",
+      "bundleUrl": "/modules/aegis-weave/13_tag_shield______/data.bin.gz",
+      "bestTime": 1.75,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.00_L01_IncandescentCore",
+      "contentHash": "c8a022889007",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "炽白火弹核心",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 425,
+      "instanceCount": 0,
+      "bundleGzKB": 10.8,
+      "baseUrl": "/modules/flame-magic-bolt/00_L01_IncandescentCore",
+      "thumbUrl": "/modules/flame-magic-bolt/00_L01_IncandescentCore/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/00_L01_IncandescentCore/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/00_L01_IncandescentCore/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        456
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.01_L02_FlameMantleShell",
+      "contentHash": "826648ce0b0c",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "烈焰外焰壳层",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 525,
+      "instanceCount": 0,
+      "bundleGzKB": 14,
+      "baseUrl": "/modules/flame-magic-bolt/01_L02_FlameMantleShell",
+      "thumbUrl": "/modules/flame-magic-bolt/01_L02_FlameMantleShell/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/01_L02_FlameMantleShell/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/01_L02_FlameMantleShell/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        456
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.02_L03_DarkVoidFlameSheath",
+      "contentHash": "46bb3c52a247",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "暗蚀焰鞘",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 357,
+      "instanceCount": 0,
+      "bundleGzKB": 7.6,
+      "baseUrl": "/modules/flame-magic-bolt/02_L03_DarkVoidFlameSheath",
+      "thumbUrl": "/modules/flame-magic-bolt/02_L03_DarkVoidFlameSheath/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/02_L03_DarkVoidFlameSheath/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/02_L03_DarkVoidFlameSheath/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 0.9977,
+      "activeRangeTicks": [
+        0,
+        456
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.03_L04_Level2OuterGlowHalo",
+      "contentHash": "ab1429b7ca1f",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "外层暖光晕环",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.6,
+      "baseUrl": "/modules/flame-magic-bolt/03_L04_Level2OuterGlowHalo",
+      "thumbUrl": "/modules/flame-magic-bolt/03_L04_Level2OuterGlowHalo/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/03_L04_Level2OuterGlowHalo/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/03_L04_Level2OuterGlowHalo/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.04_fmb_halos",
+      "contentHash": "af9d2fa2fcc1",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火弹外围星芒光晕",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 3,
+      "vertexCount": 12,
+      "instanceCount": 0,
+      "bundleGzKB": 2.1,
+      "baseUrl": "/modules/flame-magic-bolt/04_fmb_halos",
+      "thumbUrl": "/modules/flame-magic-bolt/04_fmb_halos/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/04_fmb_halos/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/04_fmb_halos/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        8,
+        272
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.05_L06_VoidSmokeRibbons",
+      "contentHash": "f75370211169",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "黑烟焰尾丝带",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 372,
+      "instanceCount": 0,
+      "bundleGzKB": 182.4,
+      "baseUrl": "/modules/flame-magic-bolt/05_L06_VoidSmokeRibbons",
+      "thumbUrl": "/modules/flame-magic-bolt/05_L06_VoidSmokeRibbons/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/05_L06_VoidSmokeRibbons/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/05_L06_VoidSmokeRibbons/data.bin.gz",
+      "bestTime": 1.68,
+      "coverage": 0.9876,
+      "activeRangeTicks": [
+        128,
+        504
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.06_L07_OrbitingSoulOrbs",
+      "contentHash": "d6b59411004c",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·能量核心 (OrbitingSoulOrbs)",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 285,
+      "instanceCount": 3,
+      "bundleGzKB": 10.9,
+      "baseUrl": "/modules/flame-magic-bolt/06_L07_OrbitingSoulOrbs",
+      "thumbUrl": "/modules/flame-magic-bolt/06_L07_OrbitingSoulOrbs/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/06_L07_OrbitingSoulOrbs/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/06_L07_OrbitingSoulOrbs/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 1,
+      "activeRangeTicks": [
+        40,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.07_L08_SoulOrbTrails",
+      "contentHash": "9b2f49018ddf",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·流光拖尾 (SoulOrbTrails)",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 174,
+      "instanceCount": 0,
+      "bundleGzKB": 123.6,
+      "baseUrl": "/modules/flame-magic-bolt/07_L08_SoulOrbTrails",
+      "thumbUrl": "/modules/flame-magic-bolt/07_L08_SoulOrbTrails/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/07_L08_SoulOrbTrails/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/07_L08_SoulOrbTrails/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 1,
+      "activeRangeTicks": [
+        40,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.08_L09_SoulLickFlames",
+      "contentHash": "5ab8ad8aa073",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·L09_SoulLickFlames",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 63,
+      "instanceCount": 28,
+      "bundleGzKB": 42.9,
+      "baseUrl": "/modules/flame-magic-bolt/08_L09_SoulLickFlames",
+      "thumbUrl": "/modules/flame-magic-bolt/08_L09_SoulLickFlames/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/08_L09_SoulLickFlames/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/08_L09_SoulLickFlames/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 1,
+      "activeRangeTicks": [
+        88,
+        496
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.09_L10_ImpactStarburstCore",
+      "contentHash": "16efd9f9070e",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.3,
+      "baseUrl": "/modules/flame-magic-bolt/09_L10_ImpactStarburstCore",
+      "thumbUrl": "/modules/flame-magic-bolt/09_L10_ImpactStarburstCore/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/09_L10_ImpactStarburstCore/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/09_L10_ImpactStarburstCore/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        448,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.10_L11_BillowingFireCloud",
+      "contentHash": "d9d7784f558a",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·烟雾气团",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 187,
+      "instanceCount": 22,
+      "bundleGzKB": 22.5,
+      "baseUrl": "/modules/flame-magic-bolt/10_L11_BillowingFireCloud",
+      "thumbUrl": "/modules/flame-magic-bolt/10_L11_BillowingFireCloud/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/10_L11_BillowingFireCloud/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/10_L11_BillowingFireCloud/data.bin.gz",
+      "bestTime": 2.02,
+      "coverage": 1,
+      "activeRangeTicks": [
+        448,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.11_L12_RadialEmberStreaks",
+      "contentHash": "b589d65158e5",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·流光拖尾",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 8,
+      "instanceCount": 36,
+      "bundleGzKB": 20.3,
+      "baseUrl": "/modules/flame-magic-bolt/11_L12_RadialEmberStreaks",
+      "thumbUrl": "/modules/flame-magic-bolt/11_L12_RadialEmberStreaks/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/11_L12_RadialEmberStreaks/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/11_L12_RadialEmberStreaks/data.bin.gz",
+      "bestTime": 2.02,
+      "coverage": 1,
+      "activeRangeTicks": [
+        448,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.12_L13_DarkShadowSmokePuffs",
+      "contentHash": "e5e69f7f9ea5",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·烟雾气团",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 32,
+      "bundleGzKB": 11.3,
+      "baseUrl": "/modules/flame-magic-bolt/12_L13_DarkShadowSmokePuffs",
+      "thumbUrl": "/modules/flame-magic-bolt/12_L13_DarkShadowSmokePuffs/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/12_L13_DarkShadowSmokePuffs/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/12_L13_DarkShadowSmokePuffs/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        472,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.13_L14_HyperdimShockwaveRing",
+      "contentHash": "d6c70d9325a6",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·法阵光环",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 106,
+      "instanceCount": 0,
+      "bundleGzKB": 1.6,
+      "baseUrl": "/modules/flame-magic-bolt/13_L14_HyperdimShockwaveRing",
+      "thumbUrl": "/modules/flame-magic-bolt/13_L14_HyperdimShockwaveRing/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/13_L14_HyperdimShockwaveRing/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/13_L14_HyperdimShockwaveRing/data.bin.gz",
+      "bestTime": 2.02,
+      "coverage": 1,
+      "activeRangeTicks": [
+        448,
+        520
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.14_L15_FloatingSoulEmbers",
+      "contentHash": "5d84210a273b",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·飞溅火星",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 72,
+      "bundleGzKB": 38.3,
+      "baseUrl": "/modules/flame-magic-bolt/14_L15_FloatingSoulEmbers",
+      "thumbUrl": "/modules/flame-magic-bolt/14_L15_FloatingSoulEmbers/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/14_L15_FloatingSoulEmbers/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/14_L15_FloatingSoulEmbers/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        120,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.15_L16_GroundScorchSigil",
+      "contentHash": "71abb7f186e9",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·法阵光环",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 42,
+      "instanceCount": 0,
+      "bundleGzKB": 0.8,
+      "baseUrl": "/modules/flame-magic-bolt/15_L16_GroundScorchSigil",
+      "thumbUrl": "/modules/flame-magic-bolt/15_L16_GroundScorchSigil/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/15_L16_GroundScorchSigil/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/15_L16_GroundScorchSigil/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        448,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.16_L17_HyperdimArcaneGlyphs",
+      "contentHash": "db6b49beadfa",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·刃光斩击",
+      "role": "slash",
+      "roleZh": "刀光/飞剑",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 18,
+      "bundleGzKB": 13.3,
+      "baseUrl": "/modules/flame-magic-bolt/16_L17_HyperdimArcaneGlyphs",
+      "thumbUrl": "/modules/flame-magic-bolt/16_L17_HyperdimArcaneGlyphs/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/16_L17_HyperdimArcaneGlyphs/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/16_L17_HyperdimArcaneGlyphs/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        24,
+        576
+      ]
+    },
+    {
+      "id": "flame-magic-bolt.17_L18_DimensionalLightningArcs",
+      "contentHash": "b5df0d855c8b",
+      "sourceEffectId": "flame-magic-bolt",
+      "sourceTitleZh": "火焰魔法彈",
+      "titleZh": "火焰·刃光斩击",
+      "role": "slash",
+      "roleZh": "刀光/飞剑",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 150,
+      "instanceCount": 0,
+      "bundleGzKB": 104,
+      "baseUrl": "/modules/flame-magic-bolt/17_L18_DimensionalLightningArcs",
+      "thumbUrl": "/modules/flame-magic-bolt/17_L18_DimensionalLightningArcs/thumb.webp",
+      "moduleUrl": "/modules/flame-magic-bolt/17_L18_DimensionalLightningArcs/module.json",
+      "bundleUrl": "/modules/flame-magic-bolt/17_L18_DimensionalLightningArcs/data.bin.gz",
+      "bestTime": 0.67,
+      "coverage": 1,
+      "activeRangeTicks": [
+        32,
+        576
+      ]
+    },
+    {
+      "id": "fireball.00_instanced_buffer_mesh_0",
+      "contentHash": "5cce82eedc7f",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "熾焰·实例化粒子 (384)",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 384,
+      "bundleGzKB": 6,
+      "baseUrl": "/modules/fireball/00_instanced_buffer_mesh_0",
+      "thumbUrl": "/modules/fireball/00_instanced_buffer_mesh_0/thumb.webp",
+      "moduleUrl": "/modules/fireball/00_instanced_buffer_mesh_0/module.json",
+      "bundleUrl": "/modules/fireball/00_instanced_buffer_mesh_0/data.bin.gz",
+      "bestTime": 1.09,
+      "coverage": 0.999,
+      "activeRangeTicks": [
+        0,
+        456
+      ]
+    },
+    {
+      "id": "fireball.01_projectile_core",
+      "contentHash": "62af7936fc80",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "魔弹核心体",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 1029,
+      "instanceCount": 0,
+      "bundleGzKB": 13.4,
+      "baseUrl": "/modules/fireball/01_projectile_core",
+      "thumbUrl": "/modules/fireball/01_projectile_core/thumb.webp",
+      "moduleUrl": "/modules/fireball/01_projectile_core/module.json",
+      "bundleUrl": "/modules/fireball/01_projectile_core/data.bin.gz",
+      "bestTime": 0.73,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        456
+      ]
+    },
+    {
+      "id": "fireball.02_lifecycle_impact",
+      "contentHash": "35bddfc0af70",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "命中爆裂核",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 1215,
+      "instanceCount": 0,
+      "bundleGzKB": 5.7,
+      "baseUrl": "/modules/fireball/02_lifecycle_impact",
+      "thumbUrl": "/modules/fireball/02_lifecycle_impact/thumb.webp",
+      "moduleUrl": "/modules/fireball/02_lifecycle_impact/module.json",
+      "bundleUrl": "/modules/fireball/02_lifecycle_impact/data.bin.gz",
+      "bestTime": 1.46,
+      "coverage": 1,
+      "activeRangeTicks": [
+        264,
+        432
+      ]
+    },
+    {
+      "id": "fireball.03_lifecycle_impact_wisps",
+      "contentHash": "24a5a63f0109",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "命中飞散焰缕",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 68,
+      "instanceCount": 0,
+      "bundleGzKB": 0.5,
+      "baseUrl": "/modules/fireball/03_lifecycle_impact_wisps",
+      "thumbUrl": "/modules/fireball/03_lifecycle_impact_wisps/thumb.webp",
+      "moduleUrl": "/modules/fireball/03_lifecycle_impact_wisps/module.json",
+      "bundleUrl": "/modules/fireball/03_lifecycle_impact_wisps/data.bin.gz",
+      "bestTime": 1.82,
+      "coverage": 0.9984,
+      "activeRangeTicks": [
+        264,
+        624
+      ]
+    },
+    {
+      "id": "fireball.04_lifecycle_contact_glow",
+      "contentHash": "85b2639e3ce7",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "触点强光晕",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 24,
+      "instanceCount": 0,
+      "bundleGzKB": 0.4,
+      "baseUrl": "/modules/fireball/04_lifecycle_contact_glow",
+      "thumbUrl": "/modules/fireball/04_lifecycle_contact_glow/thumb.webp",
+      "moduleUrl": "/modules/fireball/04_lifecycle_contact_glow/module.json",
+      "bundleUrl": "/modules/fireball/04_lifecycle_contact_glow/data.bin.gz",
+      "bestTime": 0.39,
+      "coverage": 1,
+      "activeRangeTicks": [
+        272,
+        344
+      ]
+    },
+    {
+      "id": "fireball.05_preview_added_impact_layers",
+      "contentHash": "d8daec1b4824",
+      "sourceEffectId": "fireball",
+      "sourceTitleZh": "熾焰火球",
+      "titleZh": "命中地面裂纹与余烟",
+      "role": "crack",
+      "roleZh": "地面裂纹",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.6,
+      "durationTicks": 624,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 3650,
+      "instanceCount": 0,
+      "bundleGzKB": 18.4,
+      "baseUrl": "/modules/fireball/05_preview_added_impact_layers",
+      "thumbUrl": "/modules/fireball/05_preview_added_impact_layers/thumb.webp",
+      "moduleUrl": "/modules/fireball/05_preview_added_impact_layers/module.json",
+      "bundleUrl": "/modules/fireball/05_preview_added_impact_layers/data.bin.gz",
+      "bestTime": 2.18,
+      "coverage": 0.9818,
+      "activeRangeTicks": [
+        264,
+        608
+      ]
+    },
+    {
+      "id": "precision-sword-rain.00_swordBlades3D",
+      "contentHash": "89d180e6b72f",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "齐射飞剑群",
+      "role": "slash",
+      "roleZh": "刀光/飞剑",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 360,
+      "instanceCount": 40,
+      "bundleGzKB": 35,
+      "baseUrl": "/modules/precision-sword-rain/00_swordBlades3D",
+      "thumbUrl": "/modules/precision-sword-rain/00_swordBlades3D/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/00_swordBlades3D/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/00_swordBlades3D/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 1,
+      "activeRangeTicks": [
+        20,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.01_swordSpriteAura",
+      "contentHash": "bee5a3229aa7",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "剑身光刃气场",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 40,
+      "bundleGzKB": 31.2,
+      "baseUrl": "/modules/precision-sword-rain/01_swordSpriteAura",
+      "thumbUrl": "/modules/precision-sword-rain/01_swordSpriteAura/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/01_swordSpriteAura/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/01_swordSpriteAura/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9033,
+      "activeRangeTicks": [
+        20,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.02_summonPortals",
+      "contentHash": "9cd46077c4c3",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "空中剑阵法门",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 40,
+      "bundleGzKB": 34.5,
+      "baseUrl": "/modules/precision-sword-rain/02_summonPortals",
+      "thumbUrl": "/modules/precision-sword-rain/02_summonPortals/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/02_summonPortals/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/02_summonPortals/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        10,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.03_portalDepthRings",
+      "contentHash": "78b9e74f0fe5",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "传送门深邃光环",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 40,
+      "bundleGzKB": 34.4,
+      "baseUrl": "/modules/precision-sword-rain/03_portalDepthRings",
+      "thumbUrl": "/modules/precision-sword-rain/03_portalDepthRings/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/03_portalDepthRings/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/03_portalDepthRings/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        10,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.04_tipGlintStars",
+      "contentHash": "cb5998194aa4",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "剑尖十字星芒",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 15,
+      "bundleGzKB": 11,
+      "baseUrl": "/modules/precision-sword-rain/04_tipGlintStars",
+      "thumbUrl": "/modules/precision-sword-rain/04_tipGlintStars/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/04_tipGlintStars/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/04_tipGlintStars/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.999,
+      "activeRangeTicks": [
+        90,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.05_aimSightlines",
+      "contentHash": "6ee59bfb1256",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "弹道瞄准光束",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 40,
+      "bundleGzKB": 32.8,
+      "baseUrl": "/modules/precision-sword-rain/05_aimSightlines",
+      "thumbUrl": "/modules/precision-sword-rain/05_aimSightlines/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/05_aimSightlines/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/05_aimSightlines/data.bin.gz",
+      "bestTime": 1.68,
+      "coverage": 0.9762,
+      "activeRangeTicks": [
+        30,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.06_groundImpactCracks",
+      "contentHash": "f26466b28382",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "落剑地面裂纹",
+      "role": "crack",
+      "roleZh": "地面裂纹",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 19,
+      "bundleGzKB": 2.8,
+      "baseUrl": "/modules/precision-sword-rain/06_groundImpactCracks",
+      "thumbUrl": "/modules/precision-sword-rain/06_groundImpactCracks/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/06_groundImpactCracks/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/06_groundImpactCracks/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.07_groundShockRipples",
+      "contentHash": "6c96b8fc7b81",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "落剑冲击波纹",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 9,
+      "bundleGzKB": 4.1,
+      "baseUrl": "/modules/precision-sword-rain/07_groundShockRipples",
+      "thumbUrl": "/modules/precision-sword-rain/07_groundShockRipples/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/07_groundShockRipples/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/07_groundShockRipples/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.08_flightStreakRibbons",
+      "contentHash": "ee5e23e829f7",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·流光拖尾",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 7,
+      "bundleGzKB": 5.8,
+      "baseUrl": "/modules/precision-sword-rain/08_flightStreakRibbons",
+      "thumbUrl": "/modules/precision-sword-rain/08_flightStreakRibbons/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/08_flightStreakRibbons/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/08_flightStreakRibbons/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9863,
+      "activeRangeTicks": [
+        480,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.09_supersonicCones",
+      "contentHash": "b5abe1dfb5ad",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·supersonicCones",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 236,
+      "instanceCount": 4,
+      "bundleGzKB": 5.9,
+      "baseUrl": "/modules/precision-sword-rain/09_supersonicCones",
+      "thumbUrl": "/modules/precision-sword-rain/09_supersonicCones/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/09_supersonicCones/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/09_supersonicCones/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        490,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.10_impactCoreFlashes",
+      "contentHash": "533277cba1d5",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 4,
+      "bundleGzKB": 1.3,
+      "baseUrl": "/modules/precision-sword-rain/10_impactCoreFlashes",
+      "thumbUrl": "/modules/precision-sword-rain/10_impactCoreFlashes/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/10_impactCoreFlashes/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/10_impactCoreFlashes/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9613,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.11_impactSlashRings",
+      "contentHash": "5c149c5cff18",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·法阵光环 (impactSlashRings)",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 74,
+      "instanceCount": 9,
+      "bundleGzKB": 7.1,
+      "baseUrl": "/modules/precision-sword-rain/11_impactSlashRings",
+      "thumbUrl": "/modules/precision-sword-rain/11_impactSlashRings/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/11_impactSlashRings/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/11_impactSlashRings/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9671,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.12_impactNeedleSparks",
+      "contentHash": "09b57ea44dad",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 65,
+      "bundleGzKB": 57.6,
+      "baseUrl": "/modules/precision-sword-rain/12_impactNeedleSparks",
+      "thumbUrl": "/modules/precision-sword-rain/12_impactNeedleSparks/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/12_impactNeedleSparks/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/12_impactNeedleSparks/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9854,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.13_centralEnergyVortex",
+      "contentHash": "483cc886f9ad",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·螺旋风涡",
+      "role": "vortex",
+      "roleZh": "旋涡",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 492,
+      "instanceCount": 0,
+      "bundleGzKB": 7.5,
+      "baseUrl": "/modules/precision-sword-rain/13_centralEnergyVortex",
+      "thumbUrl": "/modules/precision-sword-rain/13_centralEnergyVortex/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/13_centralEnergyVortex/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/13_centralEnergyVortex/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9808,
+      "activeRangeTicks": [
+        500,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.14_domeHaloArcs",
+      "contentHash": "f203cd26810a",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·刃光斩击 (domeHaloArcs)",
+      "role": "slash",
+      "roleZh": "刀光/飞剑",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 674,
+      "instanceCount": 0,
+      "bundleGzKB": 10.7,
+      "baseUrl": "/modules/precision-sword-rain/14_domeHaloArcs",
+      "thumbUrl": "/modules/precision-sword-rain/14_domeHaloArcs/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/14_domeHaloArcs/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/14_domeHaloArcs/data.bin.gz",
+      "bestTime": 2.1,
+      "coverage": 0.9997,
+      "activeRangeTicks": [
+        20,
+        720
+      ]
+    },
+    {
+      "id": "precision-sword-rain.15_ambientStarField",
+      "contentHash": "2bba48f0d2b6",
+      "sourceEffectId": "precision-sword-rain",
+      "sourceTitleZh": "精準劍雨",
+      "titleZh": "精準·飞溅火星 (ambientStarField)",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "arcane",
+        "light"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 120,
+      "bundleGzKB": 152.3,
+      "baseUrl": "/modules/precision-sword-rain/15_ambientStarField",
+      "thumbUrl": "/modules/precision-sword-rain/15_ambientStarField/thumb.webp",
+      "moduleUrl": "/modules/precision-sword-rain/15_ambientStarField/module.json",
+      "bundleUrl": "/modules/precision-sword-rain/15_ambientStarField/data.bin.gz",
+      "bestTime": 0.84,
+      "coverage": 0.9993,
+      "activeRangeTicks": [
+        10,
+        720
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.00_dab_singularity_core",
+      "contentHash": "7aec43d079ba",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "暗灭奇点核球",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 825,
+      "instanceCount": 0,
+      "bundleGzKB": 10.9,
+      "baseUrl": "/modules/dark-annihilation-beam/00_dab_singularity_core",
+      "thumbUrl": "/modules/dark-annihilation-beam/00_dab_singularity_core/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/00_dab_singularity_core/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/00_dab_singularity_core/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.01_dab_singularity_accretion",
+      "contentHash": "41a596fd9e80",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "奇点吸积光晕",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.6,
+      "baseUrl": "/modules/dark-annihilation-beam/01_dab_singularity_accretion",
+      "thumbUrl": "/modules/dark-annihilation-beam/01_dab_singularity_accretion/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/01_dab_singularity_accretion/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/01_dab_singularity_accretion/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        10,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.02_dab_charge_gravity",
+      "contentHash": "c27e92ddcd60",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "蓄力引力波环",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 315,
+      "instanceCount": 4,
+      "bundleGzKB": 4.6,
+      "baseUrl": "/modules/dark-annihilation-beam/02_dab_charge_gravity",
+      "thumbUrl": "/modules/dark-annihilation-beam/02_dab_charge_gravity/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/02_dab_charge_gravity/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/02_dab_charge_gravity/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        70,
+        600
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.03_dab_inward_streams",
+      "contentHash": "a439290106a4",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "向心暗能吸流",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 22,
+      "instanceCount": 40,
+      "bundleGzKB": 1.4,
+      "baseUrl": "/modules/dark-annihilation-beam/03_dab_inward_streams",
+      "thumbUrl": "/modules/dark-annihilation-beam/03_dab_inward_streams/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/03_dab_inward_streams/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/03_dab_inward_streams/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        10,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.04_dab_charge_rings",
+      "contentHash": "25b5d38d858e",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "蓄力能量圆环",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 98,
+      "instanceCount": 3,
+      "bundleGzKB": 1.8,
+      "baseUrl": "/modules/dark-annihilation-beam/04_dab_charge_rings",
+      "thumbUrl": "/modules/dark-annihilation-beam/04_dab_charge_rings/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/04_dab_charge_rings/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/04_dab_charge_rings/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        40,
+        600
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.05_dab_charge_tendrils",
+      "contentHash": "85b0a13a89cd",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "暗影能量触须",
+      "role": "lightning",
+      "roleZh": "雷电",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 34,
+      "instanceCount": 18,
+      "bundleGzKB": 1.2,
+      "baseUrl": "/modules/dark-annihilation-beam/05_dab_charge_tendrils",
+      "thumbUrl": "/modules/dark-annihilation-beam/05_dab_charge_tendrils/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/05_dab_charge_tendrils/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/05_dab_charge_tendrils/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        20,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.06_dab_void_magic",
+      "contentHash": "cd99a207aee5",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "虚空双层符阵",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 70,
+      "instanceCount": 3,
+      "bundleGzKB": 1.2,
+      "baseUrl": "/modules/dark-annihilation-beam/06_dab_void_magic",
+      "thumbUrl": "/modules/dark-annihilation-beam/06_dab_void_magic/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/06_dab_void_magic/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/06_dab_void_magic/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        50,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.07_dab_orbital_void",
+      "contentHash": "9ae9604f7d7c",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "环绕虚空晶石",
+      "role": "debris",
+      "roleZh": "碎片/晶石",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 2,
+      "vertexCount": 32,
+      "instanceCount": 16,
+      "bundleGzKB": 1.5,
+      "baseUrl": "/modules/dark-annihilation-beam/07_dab_orbital_void",
+      "thumbUrl": "/modules/dark-annihilation-beam/07_dab_orbital_void/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/07_dab_orbital_void/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/07_dab_orbital_void/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        40,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.08_dab_precursor_thread",
+      "contentHash": "1a3796278a6d",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·dab_precursor_thread",
+      "role": "other",
+      "roleZh": "其他",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 2,
+      "vertexCount": 837,
+      "instanceCount": 0,
+      "bundleGzKB": 10.6,
+      "baseUrl": "/modules/dark-annihilation-beam/08_dab_precursor_thread",
+      "thumbUrl": "/modules/dark-annihilation-beam/08_dab_precursor_thread/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/08_dab_precursor_thread/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/08_dab_precursor_thread/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        380,
+        550
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.09_dab_beam_white",
+      "contentHash": "02c541a7b402",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束 (beam white core)",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 1197,
+      "instanceCount": 0,
+      "bundleGzKB": 14,
+      "baseUrl": "/modules/dark-annihilation-beam/09_dab_beam_white",
+      "thumbUrl": "/modules/dark-annihilation-beam/09_dab_beam_white/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/09_dab_beam_white/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/09_dab_beam_white/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        470,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.10_dab_beam_magenta",
+      "contentHash": "c19ccd6e75c8",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 1525,
+      "instanceCount": 0,
+      "bundleGzKB": 17.7,
+      "baseUrl": "/modules/dark-annihilation-beam/10_dab_beam_magenta",
+      "thumbUrl": "/modules/dark-annihilation-beam/10_dab_beam_magenta/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/10_dab_beam_magenta/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/10_dab_beam_magenta/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        470,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.11_dab_beam_void",
+      "contentHash": "3b18e5145960",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束 (beam void sheath)",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 4,
+      "vertexCount": 3017,
+      "instanceCount": 132,
+      "bundleGzKB": 36.3,
+      "baseUrl": "/modules/dark-annihilation-beam/11_dab_beam_void",
+      "thumbUrl": "/modules/dark-annihilation-beam/11_dab_beam_void/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/11_dab_beam_void/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/11_dab_beam_void/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.999,
+      "activeRangeTicks": [
+        0,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.12_dab_beam_outer",
+      "contentHash": "80890c64851f",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束 (beam outer aura)",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 945,
+      "instanceCount": 0,
+      "bundleGzKB": 11.3,
+      "baseUrl": "/modules/dark-annihilation-beam/12_dab_beam_outer",
+      "thumbUrl": "/modules/dark-annihilation-beam/12_dab_beam_outer/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/12_dab_beam_outer/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/12_dab_beam_outer/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        470,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.13_dab_beam_helix",
+      "contentHash": "c815b86ac3f7",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 388,
+      "instanceCount": 0,
+      "bundleGzKB": 3.8,
+      "baseUrl": "/modules/dark-annihilation-beam/13_dab_beam_helix",
+      "thumbUrl": "/modules/dark-annihilation-beam/13_dab_beam_helix/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/13_dab_beam_helix/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/13_dab_beam_helix/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        480,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.14_dab_beam_shock",
+      "contentHash": "6afc029418f7",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 75,
+      "instanceCount": 8,
+      "bundleGzKB": 2.1,
+      "baseUrl": "/modules/dark-annihilation-beam/14_dab_beam_shock",
+      "thumbUrl": "/modules/dark-annihilation-beam/14_dab_beam_shock/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/14_dab_beam_shock/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/14_dab_beam_shock/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.9984,
+      "activeRangeTicks": [
+        480,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.15_dab_beam_orbital",
+      "contentHash": "09a7a3547fd9",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·刃光斩击",
+      "role": "slash",
+      "roleZh": "刀光/飞剑",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 26,
+      "instanceCount": 16,
+      "bundleGzKB": 1.2,
+      "baseUrl": "/modules/dark-annihilation-beam/15_dab_beam_orbital",
+      "thumbUrl": "/modules/dark-annihilation-beam/15_dab_beam_orbital/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/15_dab_beam_orbital/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/15_dab_beam_orbital/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        490,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.16_dab_beam_ink",
+      "contentHash": "85c1305f6d57",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束 (beam ink clots)",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 250,
+      "bundleGzKB": 4.2,
+      "baseUrl": "/modules/dark-annihilation-beam/16_dab_beam_ink",
+      "thumbUrl": "/modules/dark-annihilation-beam/16_dab_beam_ink/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/16_dab_beam_ink/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/16_dab_beam_ink/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 0.9919,
+      "activeRangeTicks": [
+        480,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.17_dab_muzzle_recoil",
+      "contentHash": "f0fe68595c79",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 198,
+      "instanceCount": 0,
+      "bundleGzKB": 4.2,
+      "baseUrl": "/modules/dark-annihilation-beam/17_dab_muzzle_recoil",
+      "thumbUrl": "/modules/dark-annihilation-beam/17_dab_muzzle_recoil/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/17_dab_muzzle_recoil/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/17_dab_muzzle_recoil/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        480,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.18_dab_impact_contact",
+      "contentHash": "dbcbf19108d6",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 2,
+      "vertexCount": 858,
+      "instanceCount": 0,
+      "bundleGzKB": 11.6,
+      "baseUrl": "/modules/dark-annihilation-beam/18_dab_impact_contact",
+      "thumbUrl": "/modules/dark-annihilation-beam/18_dab_impact_contact/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/18_dab_impact_contact/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/18_dab_impact_contact/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.19_dab_impact_cataclysm",
+      "contentHash": "0fc21ee00864",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 36,
+      "instanceCount": 10,
+      "bundleGzKB": 1.1,
+      "baseUrl": "/modules/dark-annihilation-beam/19_dab_impact_cataclysm",
+      "thumbUrl": "/modules/dark-annihilation-beam/19_dab_impact_cataclysm/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/19_dab_impact_cataclysm/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/19_dab_impact_cataclysm/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        530,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.20_dab_impact_ground",
+      "contentHash": "ad5f1565157d",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·地面裂痕",
+      "role": "crack",
+      "roleZh": "地面裂纹",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 2,
+      "vertexCount": 22,
+      "instanceCount": 64,
+      "bundleGzKB": 2.2,
+      "baseUrl": "/modules/dark-annihilation-beam/20_dab_impact_ground",
+      "thumbUrl": "/modules/dark-annihilation-beam/20_dab_impact_ground/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/20_dab_impact_ground/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/20_dab_impact_ground/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.21_dab_impact_dark",
+      "contentHash": "b472faba7221",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 2,
+      "vertexCount": 13,
+      "instanceCount": 70,
+      "bundleGzKB": 2,
+      "baseUrl": "/modules/dark-annihilation-beam/21_dab_impact_dark",
+      "thumbUrl": "/modules/dark-annihilation-beam/21_dab_impact_dark/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/21_dab_impact_dark/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/21_dab_impact_dark/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.22_dab_beam_star",
+      "contentHash": "6eedcc91e9c7",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·能量光束 (beam star flares)",
+      "role": "beam",
+      "roleZh": "光束",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 5,
+      "bundleGzKB": 0.7,
+      "baseUrl": "/modules/dark-annihilation-beam/22_dab_beam_star",
+      "thumbUrl": "/modules/dark-annihilation-beam/22_dab_beam_star/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/22_dab_beam_star/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/22_dab_beam_star/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        370,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.23_dab_impact_sparks",
+      "contentHash": "3c1020b8990e",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 180,
+      "bundleGzKB": 3.1,
+      "baseUrl": "/modules/dark-annihilation-beam/23_dab_impact_sparks",
+      "thumbUrl": "/modules/dark-annihilation-beam/23_dab_impact_sparks/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/23_dab_impact_sparks/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/23_dab_impact_sparks/data.bin.gz",
+      "bestTime": 0.42,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.24_dab_impact_flying",
+      "contentHash": "8215393ae798",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·冲击爆发",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 10,
+      "instanceCount": 76,
+      "bundleGzKB": 2.1,
+      "baseUrl": "/modules/dark-annihilation-beam/24_dab_impact_flying",
+      "thumbUrl": "/modules/dark-annihilation-beam/24_dab_impact_flying/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/24_dab_impact_flying/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/24_dab_impact_flying/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "dark-annihilation-beam.25_dab_impact_scorch",
+      "contentHash": "143cfcf4dba5",
+      "sourceEffectId": "dark-annihilation-beam",
+      "sourceTitleZh": "黑暗死滅光",
+      "titleZh": "黑暗·地面裂痕",
+      "role": "crack",
+      "roleZh": "地面裂纹",
+      "elements": [
+        "dark"
+      ],
+      "duration": 2.8,
+      "durationTicks": 672,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 345,
+      "instanceCount": 0,
+      "bundleGzKB": 3.2,
+      "baseUrl": "/modules/dark-annihilation-beam/25_dab_impact_scorch",
+      "thumbUrl": "/modules/dark-annihilation-beam/25_dab_impact_scorch/thumb.webp",
+      "moduleUrl": "/modules/dark-annihilation-beam/25_dab_impact_scorch/module.json",
+      "bundleUrl": "/modules/dark-annihilation-beam/25_dab_impact_scorch/data.bin.gz",
+      "bestTime": 2.35,
+      "coverage": 1,
+      "activeRangeTicks": [
+        520,
+        672
+      ]
+    },
+    {
+      "id": "black-hole.00_black_hole_rear_disk",
+      "contentHash": "9fb66ffd81af",
+      "sourceEffectId": "black-hole",
+      "sourceTitleZh": "渦光黑洞",
+      "titleZh": "吸积盘后环",
+      "role": "vortex",
+      "roleZh": "旋涡",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2093,
+      "instanceCount": 0,
+      "bundleGzKB": 29.8,
+      "baseUrl": "/modules/black-hole/00_black_hole_rear_disk",
+      "thumbUrl": "/modules/black-hole/00_black_hole_rear_disk/thumb.webp",
+      "moduleUrl": "/modules/black-hole/00_black_hole_rear_disk/module.json",
+      "bundleUrl": "/modules/black-hole/00_black_hole_rear_disk/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "black-hole.01_black_hole_front_disk",
+      "contentHash": "9fb66ffd81af",
+      "sourceEffectId": "black-hole",
+      "sourceTitleZh": "渦光黑洞",
+      "titleZh": "吸积盘前环",
+      "role": "vortex",
+      "roleZh": "旋涡",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2093,
+      "instanceCount": 0,
+      "bundleGzKB": 29.8,
+      "baseUrl": "/modules/black-hole/01_black_hole_front_disk",
+      "thumbUrl": "/modules/black-hole/01_black_hole_front_disk/thumb.webp",
+      "moduleUrl": "/modules/black-hole/01_black_hole_front_disk/module.json",
+      "bundleUrl": "/modules/black-hole/01_black_hole_front_disk/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "black-hole.02_black_hole_lens",
+      "contentHash": "e72ef080a2a9",
+      "sourceEffectId": "black-hole",
+      "sourceTitleZh": "渦光黑洞",
+      "titleZh": "引力透镜球核",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2665,
+      "instanceCount": 0,
+      "bundleGzKB": 33,
+      "baseUrl": "/modules/black-hole/02_black_hole_lens",
+      "thumbUrl": "/modules/black-hole/02_black_hole_lens/thumb.webp",
+      "moduleUrl": "/modules/black-hole/02_black_hole_lens/module.json",
+      "bundleUrl": "/modules/black-hole/02_black_hole_lens/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "black-hole.03_black_hole_infall",
+      "contentHash": "9eeeb4d23a9b",
+      "sourceEffectId": "black-hole",
+      "sourceTitleZh": "渦光黑洞",
+      "titleZh": "坠落星流粒子",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 256,
+      "bundleGzKB": 4.1,
+      "baseUrl": "/modules/black-hole/03_black_hole_infall",
+      "thumbUrl": "/modules/black-hole/03_black_hole_infall/thumb.webp",
+      "moduleUrl": "/modules/black-hole/03_black_hole_infall/module.json",
+      "bundleUrl": "/modules/black-hole/03_black_hole_infall/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "black-hole.04_black_hole_outer_lens",
+      "contentHash": "37dc8d29dd0e",
+      "sourceEffectId": "black-hole",
+      "sourceTitleZh": "渦光黑洞",
+      "titleZh": "外层引力扭曲环",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4753,
+      "instanceCount": 0,
+      "bundleGzKB": 78.7,
+      "baseUrl": "/modules/black-hole/04_black_hole_outer_lens",
+      "thumbUrl": "/modules/black-hole/04_black_hole_outer_lens/thumb.webp",
+      "moduleUrl": "/modules/black-hole/04_black_hole_outer_lens/module.json",
+      "bundleUrl": "/modules/black-hole/04_black_hole_outer_lens/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "astral-gate.00_utility_gate_frame",
+      "contentHash": "232de5677be0",
+      "sourceEffectId": "astral-gate",
+      "sourceTitleZh": "星紋之門",
+      "titleZh": "星纹传送门框",
+      "role": "sigil",
+      "roleZh": "法阵",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2688,
+      "instanceCount": 0,
+      "bundleGzKB": 9.8,
+      "baseUrl": "/modules/astral-gate/00_utility_gate_frame",
+      "thumbUrl": "/modules/astral-gate/00_utility_gate_frame/thumb.webp",
+      "moduleUrl": "/modules/astral-gate/00_utility_gate_frame/module.json",
+      "bundleUrl": "/modules/astral-gate/00_utility_gate_frame/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "astral-gate.01_utility_star_membrane",
+      "contentHash": "4fe4bf82ec0d",
+      "sourceEffectId": "astral-gate",
+      "sourceTitleZh": "星紋之門",
+      "titleZh": "星穹能量门膜",
+      "role": "shield",
+      "roleZh": "护盾",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 144,
+      "instanceCount": 0,
+      "bundleGzKB": 1.3,
+      "baseUrl": "/modules/astral-gate/01_utility_star_membrane",
+      "thumbUrl": "/modules/astral-gate/01_utility_star_membrane/thumb.webp",
+      "moduleUrl": "/modules/astral-gate/01_utility_star_membrane/module.json",
+      "bundleUrl": "/modules/astral-gate/01_utility_star_membrane/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 0.9863,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "astral-gate.02_utility_detail_particles",
+      "contentHash": "0982bbc32535",
+      "sourceEffectId": "astral-gate",
+      "sourceTitleZh": "星紋之門",
+      "titleZh": "星尘浮光粒子",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "astral"
+      ],
+      "duration": 2.5,
+      "durationTicks": 600,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 12,
+      "instanceCount": 256,
+      "bundleGzKB": 4.1,
+      "baseUrl": "/modules/astral-gate/02_utility_detail_particles",
+      "thumbUrl": "/modules/astral-gate/02_utility_detail_particles/thumb.webp",
+      "moduleUrl": "/modules/astral-gate/02_utility_detail_particles/module.json",
+      "bundleUrl": "/modules/astral-gate/02_utility_detail_particles/data.bin.gz",
+      "bestTime": 0.38,
+      "coverage": 0.9993,
+      "activeRangeTicks": [
+        0,
+        600
+      ]
+    },
+    {
+      "id": "fire-explosion.00_fire_explosion_billowing_volume",
+      "contentHash": "22269d88b8d4",
+      "sourceEffectId": "fire-explosion",
+      "sourceTitleZh": "白熱炎爆",
+      "titleZh": "翻涌爆燃火球",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 8550,
+      "instanceCount": 0,
+      "bundleGzKB": 50.4,
+      "baseUrl": "/modules/fire-explosion/00_fire_explosion_billowing_volume",
+      "thumbUrl": "/modules/fire-explosion/00_fire_explosion_billowing_volume/thumb.webp",
+      "moduleUrl": "/modules/fire-explosion/00_fire_explosion_billowing_volume/module.json",
+      "bundleUrl": "/modules/fire-explosion/00_fire_explosion_billowing_volume/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 0.6302,
+      "activeRangeTicks": [
+        0,
+        472
+      ]
+    },
+    {
+      "id": "fire-explosion.01_fire_explosion_local_glow",
+      "contentHash": "36897b578a5a",
+      "sourceEffectId": "fire-explosion",
+      "sourceTitleZh": "白熱炎爆",
+      "titleZh": "爆心强光闪耀",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 76,
+      "instanceCount": 0,
+      "bundleGzKB": 1.2,
+      "baseUrl": "/modules/fire-explosion/01_fire_explosion_local_glow",
+      "thumbUrl": "/modules/fire-explosion/01_fire_explosion_local_glow/thumb.webp",
+      "moduleUrl": "/modules/fire-explosion/01_fire_explosion_local_glow/module.json",
+      "bundleUrl": "/modules/fire-explosion/01_fire_explosion_local_glow/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        168
+      ]
+    },
+    {
+      "id": "fire-explosion.02_fire_explosion_pressure_and_scor",
+      "contentHash": "59339f8426a4",
+      "sourceEffectId": "fire-explosion",
+      "sourceTitleZh": "白熱炎爆",
+      "titleZh": "冲击波与焦痕",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 2584,
+      "instanceCount": 0,
+      "bundleGzKB": 13,
+      "baseUrl": "/modules/fire-explosion/02_fire_explosion_pressure_and_scor",
+      "thumbUrl": "/modules/fire-explosion/02_fire_explosion_pressure_and_scor/thumb.webp",
+      "moduleUrl": "/modules/fire-explosion/02_fire_explosion_pressure_and_scor/module.json",
+      "bundleUrl": "/modules/fire-explosion/02_fire_explosion_pressure_and_scor/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 0.8864,
+      "activeRangeTicks": [
+        0,
+        576
+      ]
+    },
+    {
+      "id": "fire-explosion.03_fire_explosion_ballistic_trails",
+      "contentHash": "f41ba7c0b8a5",
+      "sourceEffectId": "fire-explosion",
+      "sourceTitleZh": "白熱炎爆",
+      "titleZh": "抛射火痕拖尾",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 1815,
+      "instanceCount": 0,
+      "bundleGzKB": 8.5,
+      "baseUrl": "/modules/fire-explosion/03_fire_explosion_ballistic_trails",
+      "thumbUrl": "/modules/fire-explosion/03_fire_explosion_ballistic_trails/thumb.webp",
+      "moduleUrl": "/modules/fire-explosion/03_fire_explosion_ballistic_trails/module.json",
+      "bundleUrl": "/modules/fire-explosion/03_fire_explosion_ballistic_trails/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 0.998,
+      "activeRangeTicks": [
+        0,
+        408
+      ]
+    },
+    {
+      "id": "fire-explosion.04_fire_explosion_embers",
+      "contentHash": "bddd926be850",
+      "sourceEffectId": "fire-explosion",
+      "sourceTitleZh": "白熱炎爆",
+      "titleZh": "飞溅爆燃火星",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "fire"
+      ],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 128,
+      "bundleGzKB": 2.2,
+      "baseUrl": "/modules/fire-explosion/04_fire_explosion_embers",
+      "thumbUrl": "/modules/fire-explosion/04_fire_explosion_embers/thumb.webp",
+      "moduleUrl": "/modules/fire-explosion/04_fire_explosion_embers/module.json",
+      "bundleUrl": "/modules/fire-explosion/04_fire_explosion_embers/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        504
+      ]
+    },
+    {
+      "id": "plasma-bolt.00_instanced_buffer_mesh_0",
+      "contentHash": "f204d9506381",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "電漿·实例化粒子 (256)",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 256,
+      "bundleGzKB": 4.1,
+      "baseUrl": "/modules/plasma-bolt/00_instanced_buffer_mesh_0",
+      "thumbUrl": "/modules/plasma-bolt/00_instanced_buffer_mesh_0/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/00_instanced_buffer_mesh_0/module.json",
+      "bundleUrl": "/modules/plasma-bolt/00_instanced_buffer_mesh_0/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 0.9964,
+      "activeRangeTicks": [
+        0,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.01_projectile_core",
+      "contentHash": "03a40fd5bc6a",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "魔弹核心体",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 117,
+      "instanceCount": 0,
+      "bundleGzKB": 2.2,
+      "baseUrl": "/modules/plasma-bolt/01_projectile_core",
+      "thumbUrl": "/modules/plasma-bolt/01_projectile_core/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/01_projectile_core/module.json",
+      "bundleUrl": "/modules/plasma-bolt/01_projectile_core/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.02_projectile_trails",
+      "contentHash": "193e677fbbc3",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "弹道流光拖尾",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 330,
+      "instanceCount": 0,
+      "bundleGzKB": 2.4,
+      "baseUrl": "/modules/plasma-bolt/02_projectile_trails",
+      "thumbUrl": "/modules/plasma-bolt/02_projectile_trails/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/02_projectile_trails/module.json",
+      "bundleUrl": "/modules/plasma-bolt/02_projectile_trails/data.bin.gz",
+      "bestTime": 1.01,
+      "coverage": 0.9964,
+      "activeRangeTicks": [
+        0,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.03_projectile_envelope",
+      "contentHash": "1a76ed414ca3",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "弹体能量包络",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 528,
+      "instanceCount": 0,
+      "bundleGzKB": 3.5,
+      "baseUrl": "/modules/plasma-bolt/03_projectile_envelope",
+      "thumbUrl": "/modules/plasma-bolt/03_projectile_envelope/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/03_projectile_envelope/module.json",
+      "bundleUrl": "/modules/plasma-bolt/03_projectile_envelope/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 0.9912,
+      "activeRangeTicks": [
+        0,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.04_plasma_core_halo",
+      "contentHash": "12018fc03f6e",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "等离子核心光环",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.2,
+      "baseUrl": "/modules/plasma-bolt/04_plasma_core_halo",
+      "thumbUrl": "/modules/plasma-bolt/04_plasma_core_halo/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/04_plasma_core_halo/module.json",
+      "bundleUrl": "/modules/plasma-bolt/04_plasma_core_halo/data.bin.gz",
+      "bestTime": 0.67,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.05_lifecycle_impact",
+      "contentHash": "b8d36e8d406b",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "命中爆裂核",
+      "role": "shockwave",
+      "roleZh": "冲击波",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 288,
+      "instanceCount": 0,
+      "bundleGzKB": 1.1,
+      "baseUrl": "/modules/plasma-bolt/05_lifecycle_impact",
+      "thumbUrl": "/modules/plasma-bolt/05_lifecycle_impact/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/05_lifecycle_impact/module.json",
+      "bundleUrl": "/modules/plasma-bolt/05_lifecycle_impact/data.bin.gz",
+      "bestTime": 1.34,
+      "coverage": 0.9925,
+      "activeRangeTicks": [
+        264,
+        448
+      ]
+    },
+    {
+      "id": "plasma-bolt.06_lifecycle_contact_glow",
+      "contentHash": "ebef481030ff",
+      "sourceEffectId": "plasma-bolt",
+      "sourceTitleZh": "電漿尖矢",
+      "titleZh": "触点强光晕",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [],
+      "duration": 2.4,
+      "durationTicks": 576,
+      "sampleFps": 30,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.2,
+      "baseUrl": "/modules/plasma-bolt/06_lifecycle_contact_glow",
+      "thumbUrl": "/modules/plasma-bolt/06_lifecycle_contact_glow/thumb.webp",
+      "moduleUrl": "/modules/plasma-bolt/06_lifecycle_contact_glow/module.json",
+      "bundleUrl": "/modules/plasma-bolt/06_lifecycle_contact_glow/data.bin.gz",
+      "bestTime": 0.36,
+      "coverage": 1,
+      "activeRangeTicks": [
+        264,
+        312
+      ]
+    },
+    {
+      "id": "watercolor-rose.00_mesh_0",
+      "contentHash": "d8a104360bcb",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "水彩玫瑰花瓣主体",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 32239,
+      "instanceCount": 0,
+      "bundleGzKB": 810.5,
+      "baseUrl": "/modules/watercolor-rose/00_mesh_0",
+      "thumbUrl": "/modules/watercolor-rose/00_mesh_0/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/00_mesh_0/module.json",
+      "bundleUrl": "/modules/watercolor-rose/00_mesh_0/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        680
+      ]
+    },
+    {
+      "id": "watercolor-rose.01_mesh_1",
+      "contentHash": "e6dbf410ca60",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "花心柔光晕影",
+      "role": "aura",
+      "roleZh": "光晕",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 0,
+      "bundleGzKB": 0.4,
+      "baseUrl": "/modules/watercolor-rose/01_mesh_1",
+      "thumbUrl": "/modules/watercolor-rose/01_mesh_1/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/01_mesh_1/module.json",
+      "bundleUrl": "/modules/watercolor-rose/01_mesh_1/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 0.9831,
+      "activeRangeTicks": [
+        10,
+        720
+      ]
+    },
+    {
+      "id": "watercolor-rose.02_instanced_buffer_mesh_2",
+      "contentHash": "e3f7ddedefcb",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "水彩花茎枝蔓",
+      "role": "trail",
+      "roleZh": "拖尾/丝带",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 194,
+      "instanceCount": 1,
+      "bundleGzKB": 2,
+      "baseUrl": "/modules/watercolor-rose/02_instanced_buffer_mesh_2",
+      "thumbUrl": "/modules/watercolor-rose/02_instanced_buffer_mesh_2/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/02_instanced_buffer_mesh_2/module.json",
+      "bundleUrl": "/modules/watercolor-rose/02_instanced_buffer_mesh_2/data.bin.gz",
+      "bestTime": 2.52,
+      "coverage": 1,
+      "activeRangeTicks": [
+        100,
+        720
+      ]
+    },
+    {
+      "id": "watercolor-rose.03_instanced_buffer_mesh_3",
+      "contentHash": "d2ec3f320ebf",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "飘散水彩花瓣雨",
+      "role": "spark",
+      "roleZh": "粒子/火星",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 4,
+      "instanceCount": 422,
+      "bundleGzKB": 5.6,
+      "baseUrl": "/modules/watercolor-rose/03_instanced_buffer_mesh_3",
+      "thumbUrl": "/modules/watercolor-rose/03_instanced_buffer_mesh_3/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/03_instanced_buffer_mesh_3/module.json",
+      "bundleUrl": "/modules/watercolor-rose/03_instanced_buffer_mesh_3/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        10,
+        720
+      ]
+    },
+    {
+      "id": "watercolor-rose.04_instanced_buffer_mesh_4",
+      "contentHash": "c5613f965973",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "旋转花雾彩屑",
+      "role": "smoke",
+      "roleZh": "烟雾",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 38,
+      "instanceCount": 115,
+      "bundleGzKB": 4,
+      "baseUrl": "/modules/watercolor-rose/04_instanced_buffer_mesh_4",
+      "thumbUrl": "/modules/watercolor-rose/04_instanced_buffer_mesh_4/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/04_instanced_buffer_mesh_4/module.json",
+      "bundleUrl": "/modules/watercolor-rose/04_instanced_buffer_mesh_4/data.bin.gz",
+      "bestTime": 1.26,
+      "coverage": 1,
+      "activeRangeTicks": [
+        0,
+        680
+      ]
+    },
+    {
+      "id": "watercolor-rose.05_mesh_5",
+      "contentHash": "14ff72b56166",
+      "sourceEffectId": "watercolor-rose",
+      "sourceTitleZh": "水彩玫瑰",
+      "titleZh": "水彩玫瑰花瓣主体",
+      "role": "core",
+      "roleZh": "核心",
+      "elements": [
+        "nature"
+      ],
+      "duration": 3,
+      "durationTicks": 720,
+      "sampleFps": 24,
+      "nodeCount": 1,
+      "vertexCount": 32239,
+      "instanceCount": 0,
+      "bundleGzKB": 810.5,
+      "baseUrl": "/modules/watercolor-rose/05_mesh_5",
+      "thumbUrl": "/modules/watercolor-rose/05_mesh_5/thumb.webp",
+      "moduleUrl": "/modules/watercolor-rose/05_mesh_5/module.json",
+      "bundleUrl": "/modules/watercolor-rose/05_mesh_5/data.bin.gz",
+      "bestTime": 0.45,
+      "coverage": 1,
+      "activeRangeTicks": [
+        680,
+        720
+      ]
+    }
+  ]
+}

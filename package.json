@@ -1,0 +1,28 @@
+{
+  "name": "godot-vfx-remix",
+  "version": "1.0.0",
+  "description": "Convert Three.js/GLSL VFX effects into Godot 4 particles & shaders, with modular timeline remixing and secondary creation.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/948245132/godot-vfx-remix.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5178",
+    "build": "vite build",
+    "preview": "vite preview --port 5178",
+    "build:modules": "node scripts/build-modules.mjs",
+    "test": "node scripts/test-godot.mjs",
+    "test:composer": "node scripts/test-composer.mjs",
+    "test:composite": "node scripts/test-composite.mjs",
+    "test:motion": "node scripts/test-motion-parity.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

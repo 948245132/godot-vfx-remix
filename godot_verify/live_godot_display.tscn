@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://live_godot_display.gd" id="1"]
+
+[node name="LiveGodotDisplay" type="Node"]
+script = ExtResource("1")
