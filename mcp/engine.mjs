@@ -1064,6 +1064,8 @@ export function getRecipeGuideMarkdown() {
   4. \`"emitter"\` — Universal world/local particle emitter (\`renderKind\`: \`spark | glow | shard | smoke\`, \`shape\`: \`point | ring | sphere | cone\`).
 - **3-Color HDR Palette Remapping** (works on modules & trails):
   \`palette: { enabled: true, edge: "#0a2e7a", mid: "#18b8ff", core: "#e6fbff", strength: 0.9, exposure: 1.15 }\`
+- **Origin Centering (\`lockOrigin: true\`)**:
+  Some decomposed modules (e.g. projectile cast sigils) carry a baked world offset from their source effect. Set \`lockOrigin: true\` to strip the baked offset so \`offset\`, \`rotation\`, and \`scale\` apply cleanly around \`[0, 0, 0]\`.
 - **Orbit Bend** (curves elongated projectiles along circular orbits):
   \`orbitBend: { enabled: true, strength: 1.0, axis: "x" }\` (or \`"z"\`)
 - **Phase Chaining**:
